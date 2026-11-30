@@ -5,9 +5,31 @@ import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class ThemeFilesTest {
+    @Test
+    fun editedThemeRoundTripsAndCannotOverwriteAnExistingTheme() {
+        val directory = Files.createTempDirectory("nishi-theme-editor")
+        try {
+            val files = ThemeFiles(directory)
+            val values = ThemeValues.encode(DefaultThemes.dark) + mapOf(
+                "id" to "custom", "name" to "Étoile", "foreground" to "#FAFAFA",
+                "folder-foreground" to "#FFFFFF", "font-ui" to "SansSerif",
+            )
+            val theme = ThemeValues.decode(values)
+            files.saveTheme(theme)
+            files.saveSelection(theme.id)
+            assertEquals(theme, files.loadThemes { error(it) }.single())
+            assertEquals(theme.id, files.selectedId())
+            assertFailsWith<java.nio.file.FileAlreadyExistsException> { files.saveTheme(theme) }
+            assertFailsWith<IllegalArgumentException> { ThemeValues.decode(values + ("primary" to "#12")) }
+        } finally {
+            directory.toFile().deleteRecursively()
+        }
+    }
+
     @Test
     fun loadsOverridesAndPersistsSelection() {
         val directory = Files.createTempDirectory("nishi-themes")

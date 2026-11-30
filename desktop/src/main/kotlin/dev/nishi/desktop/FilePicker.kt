@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.Button
+import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Divider
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.OutlinedTextField
@@ -33,6 +34,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.nishi.editor.ThemeContrast
 import java.awt.Component
 import java.awt.Dialog
 import java.awt.event.KeyEvent
@@ -179,6 +181,9 @@ private fun FilePickerPage(mode: FilePickerMode, initial: Path, suggested: Strin
         }
     }
 
+    val theme = Night.currentTheme
+    val fields = accessibleFieldColors(theme)
+    val textButtons = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colors.onBackground)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colors.background) {
         Column(
             Modifier.fillMaxSize().onPreviewKeyEvent {
@@ -190,14 +195,14 @@ private fun FilePickerPage(mode: FilePickerMode, initial: Path, suggested: Strin
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton({ directory.parent?.let(::navigate) }, enabled = directory.parent != null && !checking) {
+                TextButton({ directory.parent?.let(::navigate) }, enabled = directory.parent != null && !checking, colors = textButtons) {
                     Text("Up")
                 }
                 OutlinedTextField(
                     location, { location = it }, Modifier.weight(1f).enterAction(::go),
-                    label = { Text("Folder") }, singleLine = true, enabled = !checking,
+                    label = { Text("Folder") }, singleLine = true, enabled = !checking, colors = fields,
                 )
-                TextButton(::go, enabled = location.isNotBlank() && !checking) { Text("Go") }
+                TextButton(::go, enabled = location.isNotBlank() && !checking, colors = textButtons) { Text("Go") }
             }
             Divider()
             LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
@@ -206,25 +211,26 @@ private fun FilePickerPage(mode: FilePickerMode, initial: Path, suggested: Strin
                 items(entries, key = { it.path.toString() }) { entry ->
                     val filename = entry.path.fileName.toString()
                     val selected = !entry.folder && name == filename
-                    Surface(color = if (selected) MaterialTheme.colors.primary.copy(alpha = 0.22f)
-                        else MaterialTheme.colors.background) {
+                    val surface = if (selected) theme.colors.selection else theme.colors.primaryBackground
+                    Surface(color = rgb(surface)) {
                         Text(
                             if (entry.folder) "$filename/" else filename,
                             Modifier.fillMaxWidth().heightIn(min = 36.dp).clickable(enabled = !checking) {
                                 if (entry.folder) navigate(entry.path) else name = filename
                             }.padding(horizontal = 10.dp, vertical = 8.dp),
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            color = rgb(ThemeContrast.readable(theme.colors.foreground, surface)),
                         )
                     }
                 }
             }
             if (mode != FilePickerMode.FOLDER) OutlinedTextField(
                 name, { name = it }, Modifier.fillMaxWidth().enterAction(::accept),
-                label = { Text("File name") }, singleLine = true, enabled = !checking,
+                label = { Text("File name") }, singleLine = true, enabled = !checking, colors = fields,
             )
             error?.let { Text(it, color = MaterialTheme.colors.error, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton({ finish(null) }) { Text("Cancel") }
+                TextButton({ finish(null) }, colors = textButtons) { Text("Cancel") }
                 Button(::accept, enabled = !loading && !checking && (mode == FilePickerMode.FOLDER || name.isNotBlank())) {
                     Text(mode.action)
                 }

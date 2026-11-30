@@ -36,7 +36,7 @@ Install your server separately. Nishi detects a matching executable on `PATH`. S
 
 ## Color themes
 
-Open **Color Theme…** from the workbench menu to switch themes. **Night** is the built-in default. Nishi applies your selection to the open workbench and remembers it across launches.
+Open **Editor Settings → Theme…** or choose **Color Theme…** from the workbench menu. Edit color and font values to preview them live. Use **Reset Preview** to restore the selected theme or **Save as New Theme** to keep your edits. **Night** is the built-in default. Nishi applies your selection to the open workbench and remembers it across launches.
 
 To add a custom theme, place a UTF-8 `.properties` file in `~/.nishi/themes/` and restart Nishi. Give the file a unique lowercase `id` and a display `name`. Omitted tokens inherit Night. Colors use `#RRGGBB`.
 

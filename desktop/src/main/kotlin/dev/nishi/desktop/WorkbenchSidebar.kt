@@ -29,6 +29,7 @@ internal class WorkbenchSidebar(
     refresh: () -> Unit,
     find: () -> Unit,
     applyAppearance: (EditorAppearance) -> Unit,
+    private val openThemes: (() -> Unit)? = null,
 ) : JPanel(BorderLayout()) {
     private val cards = CardLayout()
     private val sidebar = JPanel(cards).apply {
@@ -186,6 +187,29 @@ internal class WorkbenchSidebar(
         val controls = JPanel(GridLayout(0, 1)).apply {
             background = Night.panel
             border = BorderFactory.createEmptyBorder(12, 14, 0, 14)
+            openThemes?.let { open ->
+                add(JButton("Theme…").apply {
+                    horizontalAlignment = javax.swing.SwingConstants.LEADING
+                    font = Night.ui(12)
+                    foreground = Night.settingsButtonText
+                    background = Night.chrome
+                    isOpaque = true
+                    isContentAreaFilled = false
+                    isFocusPainted = false
+                    border = BorderFactory.createEmptyBorder(4, 8, 4, 8)
+                    addFocusListener(object : java.awt.event.FocusAdapter() {
+                        private fun update() {
+                            border = BorderFactory.createCompoundBorder(
+                                BorderFactory.createLineBorder(if (hasFocus()) Night.settingsFocus else Night.chrome, 2),
+                                BorderFactory.createEmptyBorder(2, 6, 2, 6),
+                            )
+                        }
+                        override fun focusGained(event: java.awt.event.FocusEvent) = update()
+                        override fun focusLost(event: java.awt.event.FocusEvent) = update()
+                    })
+                    addActionListener { open() }
+                })
+            }
             add(Night.label("EDITOR", 11, Night.accent, bold = true))
             for ((label, control) in listOf(
                 "Font size" to fontSize, "Tab size" to tabSize, "Word wrap" to wrap,

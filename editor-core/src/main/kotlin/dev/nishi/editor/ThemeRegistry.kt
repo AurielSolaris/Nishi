@@ -4,7 +4,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /** Registry and change notifications are independent of UI toolkit and persistence. */
 class ThemeRegistry(themes: Collection<NishiTheme> = listOf(DefaultThemes.dark)) {
-    private val themesById = themes.associateBy { it.id }
+    private val themesById = themes.associateBy { it.id }.toMutableMap()
     private val listeners = CopyOnWriteArrayList<(NishiTheme) -> Unit>()
 
     init {
@@ -16,6 +16,13 @@ class ThemeRegistry(themes: Collection<NishiTheme> = listOf(DefaultThemes.dark))
     var current: NishiTheme = themes.first()
         private set
 
+    @Synchronized
+    fun register(theme: NishiTheme) {
+        require(theme.id !in themesById) { "Theme ID already exists: ${theme.id}" }
+        themesById[theme.id] = theme
+    }
+
+    @Synchronized
     fun available(): List<NishiTheme> = themesById.values.toList()
 
     @Synchronized

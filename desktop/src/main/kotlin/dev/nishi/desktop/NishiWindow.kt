@@ -35,7 +35,7 @@ import javax.swing.Timer
 internal class NishiWindow(
     private val journal: DraftJournal,
     private val filePicker: FilePicker = desktopFilePicker,
-    private val openThemes: ((JFrame) -> Unit)? = null,
+    private val openThemes: ((NishiWindow) -> Unit)? = null,
 ) : JFrame("Nishi") {
     private val tabs: EditorTabs = EditorTabs(::updateActiveTab, ::closeTab)
     private val status = Night.label("Ready", 11)
@@ -64,6 +64,7 @@ internal class NishiWindow(
     private val find = FindBar { activeTab }
     private val sidebar = WorkbenchSidebar(
         explorer, ::chooseFile, ::chooseFolder, ::newBuffer, ::refreshExplorer, { find.open() }, ::changeAppearance,
+        openThemes?.let { open -> { open(this) } },
     )
     private val chrome = WindowChrome(this, commands())
     private val draftTimer = Timer(600) { flushDrafts() }.apply { isRepeats = false }

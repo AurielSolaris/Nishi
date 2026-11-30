@@ -6,6 +6,7 @@ import com.github.weisj.jsvg.view.ViewBox
 import dev.nishi.editor.DefaultThemes
 import dev.nishi.editor.NishiTheme
 import dev.nishi.editor.SyntaxKind
+import dev.nishi.editor.ThemeContrast
 import java.awt.Color
 import java.awt.Component
 import java.awt.Cursor
@@ -35,6 +36,8 @@ internal object Night {
     private fun token(resolve: (NishiTheme) -> Int): Color = object : Color(resolve(theme)), UIResource {
         override fun getRGB(): Int = resolve(theme) or (0xFF shl 24)
     }
+    val settingsButtonText = token { ThemeContrast.readable(it.colors.foreground, it.components.chrome) }
+    val settingsFocus = token { ThemeContrast.readable(it.colors.focus, it.colors.secondaryBackground, ThemeContrast.INDICATOR) }
     val editor = token { it.colors.primaryBackground }
     val panel = token { it.colors.secondaryBackground }
     val chrome = token { it.components.chrome }

@@ -79,7 +79,7 @@ Workspace configuration takes precedence and asks for confirmation before launch
 
 ## Themes
 
-Open **Color Theme…** from the workbench menu or press **Ctrl+Shift+T** (**Cmd+Shift+T** on macOS). The Compose theme page lists available themes. Night is the built-in default. Selection applies to the open workbench and is saved in `~/.nishi/theme`.
+Open **Editor Settings → Theme…**, choose **Color Theme…** from the workbench menu, or press **Ctrl+Shift+T** (**Cmd+Shift+T** on macOS). The Compose theme page lists available themes. Night is the built-in default. Selection applies to the open workbench and is saved in `~/.nishi/theme`. Edit color and font values to preview them live. **Reset Preview** restores the selected theme and **Save as New Theme** stores your edits as a separate theme.
 
 Put UTF-8 `.properties` files in `~/.nishi/themes/` before starting Nishi. Each file needs a unique lowercase `id` and a display `name`. Omitted tokens inherit Night. Color values use `#RRGGBB`.
 
@@ -99,6 +99,7 @@ syntax.keyword=#E0BEFF
 | `foreground`, `foreground-secondary`, `muted`, `border` | Text emphasis and separation |
 | `warn`, `error`, `pass` | Semantic statuses |
 | `selection`, `focus`, `hover`, `active`, `current-line` | Interaction and editor states |
+| `folder-foreground` | Explorer folder names, white in Night |
 | `font-ui`, `font-serif`, `font-mono`, `font-emoji` | Font families |
 | `syntax.<kind>` | Editor syntax colors, keyed by lowercase `SyntaxKind` |
 

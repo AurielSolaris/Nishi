@@ -25,6 +25,31 @@ class NishiWindowTest {
     val temporary = TemporaryFolder()
 
     @Test
+    fun wuxgaUsesExtraWideLayoutAndFitsTheUsableDisplay() {
+        assertEquals(WorkbenchLayout.EXTRA_WIDE, WorkbenchLayout.forWidth(1920))
+        assertEquals(java.awt.Dimension(1600, 1000), WorkbenchLayout.startupSize(1920, 1152))
+        assertEquals(java.awt.Dimension(1280, 720), WorkbenchLayout.startupSize(1280, 720))
+    }
+
+    @Test
+    fun settingsExposesAnExplicitThemeAction() {
+        assumeFalse(GraphicsEnvironment.isHeadless())
+        val journal = DraftJournal(temporary.newFolder("theme-settings").toPath())
+        SwingUtilities.invokeAndWait {
+            var opened = false
+            val window = NishiWindow(journal, openThemes = { opened = true })
+            try {
+                command(window, "settings")
+                val button = descendants(window.contentPane).filterIsInstance<JButton>().single { it.text == "Theme…" }
+                button.doClick(0)
+                assertTrue(opened)
+            } finally {
+                window.dispose()
+            }
+        }
+    }
+
+    @Test
     fun aTabSavesToItsOriginalFolderAndRestartsWithItsUnsavedDraft() {
         assumeFalse(GraphicsEnvironment.isHeadless())
         val first = temporary.newFolder("first").toPath()

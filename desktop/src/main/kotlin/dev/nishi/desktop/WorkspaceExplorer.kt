@@ -2,6 +2,7 @@ package dev.nishi.desktop
 
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -43,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.nishi.editor.NishiTheme
+import dev.nishi.editor.ThemeContrast
 import dev.nishi.workspace.DirectoryEntry
 import dev.nishi.workspace.Workspace
 import dev.nishi.workspace.WorkspaceFile
@@ -158,6 +161,7 @@ internal class WorkspaceExplorer(
         val rows = remember(children, expanded) { rows() }
         val listState = rememberLazyListState()
         val focus = remember { FocusRequester() }
+        var hasFocus by remember { mutableStateOf(false) }
         LaunchedEffect(selection, rows) {
             val index = rows.indexOfFirst { it.entry.file == selection }
             if (index >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
@@ -167,6 +171,10 @@ internal class WorkspaceExplorer(
         Box(Modifier.fillMaxSize().background(MaterialTheme.colors.surface)) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(end = 9.dp).focusRequester(focus)
+                    .onFocusChanged { state ->
+                        hasFocus = state.hasFocus
+                        if (state.hasFocus && selection == null) selection = rows.firstOrNull()?.entry?.file
+                    }
                     .onPreviewKeyEvent { it.type == KeyEventType.KeyDown && move(rows, it.key) }
                     .focusable(),
                 state = listState,
@@ -176,10 +184,15 @@ internal class WorkspaceExplorer(
                     val entry = row.entry
                     val isSelected = entry.file == selection
                     val isExpanded = entry.file in expanded
+                    val surface = if (isSelected) theme.colors.selection else theme.colors.secondaryBackground
+                    val label = if (entry.isDirectory) theme.components.folderForeground else theme.colors.foreground
+                    val icon = rgb(ThemeContrast.readable(theme.colors.primary, surface, ThemeContrast.INDICATOR))
+                    val focusBorder = if (isSelected && hasFocus) Modifier.border(
+                        2.dp, rgb(ThemeContrast.readable(theme.colors.focus, surface, ThemeContrast.INDICATOR)),
+                    ) else Modifier
                     Row(
                         Modifier.fillMaxWidth().height(25.dp)
-                            .background(if (isSelected) Color(theme.colors.selection or (0xFF shl 24))
-                                else MaterialTheme.colors.surface)
+                            .background(rgb(surface)).then(focusBorder)
                             .semantics { selected = isSelected }
                             .clickable {
                                 focus.requestFocus()
@@ -189,17 +202,19 @@ internal class WorkspaceExplorer(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         if (entry.isDirectory) {
-                            ExplorerIcon(if (isExpanded) "chevron-down" else "chevron-right", 11)
-                            ExplorerIcon(if (isExpanded) "folder-open" else "folder", 15, MaterialTheme.colors.primary)
+                            ExplorerIcon(if (isExpanded) "chevron-down" else "chevron-right", 11, icon)
+                            ExplorerIcon(if (isExpanded) "folder-open" else "folder", 15, icon)
                         } else {
                             Spacer(Modifier.size(11.dp))
-                            ExplorerIcon(WorkbenchIcons.file(entry.file.name), 15)
+                            ExplorerIcon(WorkbenchIcons.file(entry.file.name), 15,
+                                rgb(ThemeContrast.readable(label, surface, ThemeContrast.INDICATOR)))
                         }
                         Text(
                             entry.file.name + if (entry.file in pending) "…" else "",
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.body2,
+                            color = rgb(ThemeContrast.readable(label, surface)),
                         )
                     }
                 }

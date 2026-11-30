@@ -10,7 +10,7 @@ data class ThemeColors(
 
 data class ThemeTypography(val serif: String, val mono: String, val emoji: String, val ui: String = "SansSerif")
 
-data class ThemeComponents(val chrome: Int, val currentLine: Int)
+data class ThemeComponents(val chrome: Int, val currentLine: Int, val folderForeground: Int = 0xFFFFFF)
 
 data class NishiTheme(
     val id: String,
@@ -27,7 +27,7 @@ data class NishiTheme(
             colors.primary, colors.secondary, colors.primaryBackground, colors.secondaryBackground,
             colors.warn, colors.error, colors.pass, colors.foreground, colors.foregroundSecondary,
             colors.muted, colors.border, colors.selection, colors.focus, colors.hover, colors.active,
-            components.chrome, components.currentLine,
+            components.chrome, components.currentLine, components.folderForeground,
         )
         require(syntax.keys.containsAll(nightSyntax.keys)) { "Missing syntax colors." }
         require((values + syntax.values).all { it in 0..0xFFFFFF }) { "Theme colors must be RGB values." }
