@@ -19,7 +19,7 @@ bun run test:browser
 - To add a page, add its Markdown file and register its route, filename, title, description, icon, display language and order in `src/pages.ts`. The registry supplies the routes, explorer and sitemap. Provide one level-one heading, and keep existing heading text stable where other pages link to it.
 - Write internal links as root-relative URLs using the registered routes. Use relative filesystem paths for local Markdown images and include descriptive alt text. The build rewrites internal root-relative links for the configured base path and emits optimized images with dimensions.
 - Supported fence languages are Kotlin, Bash, PowerShell, JSON, YAML, Lua and plain text. Other fences become plain text. Raw HTML is stripped and unsupported URL schemes fail the build.
-- The explorer and tabs use native links. Home, docs and download are always available in the tab strip alongside the current page. The mobile explorer uses native disclosure. The site ships zero client JavaScript and stores no tab preferences.
+- The explorer contains every page and works without JavaScript. Quick Access uses a small script to remember visited pages in local browser storage and remove shortcuts on request. The mobile explorer uses native disclosure.
 
 ## Build for a host
 

@@ -8,6 +8,10 @@ Startup and process-tree memory measurements are pending. The project has no ver
 | Same workspace, warm launch | Time until the editor accepts input | Pending |
 | Fixed workspace and files, after settling | Process-tree resident memory | Pending |
 
+## Reading the results
+
+Cold launch includes more OS and JVM startup work than a repeat launch, so the two timings are reported separately. Memory is measured after the same workload settles. Installed language-server processes and other helpers affect process-tree memory and should be identified alongside the results.
+
 ## Measurement protocol
 
 1. Record the CPU, physical RAM, storage, OS build, JDK vendor and version, JVM flags, and exact editor builds or commits. Keep the power mode and background conditions fixed.

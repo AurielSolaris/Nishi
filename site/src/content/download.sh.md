@@ -1,11 +1,17 @@
-# Run Nishi from source
+# Get Nishi
 
-The Kotlin editor is in early development. GitHub currently lists no published releases for Nishi. The source checkout and its Gradle wrapper are the available installation path.
+## Binary downloads coming soon
 
-## Requirements
+Downloadable binaries are planned for **Q2 2027**. Check [GitHub Releases](https://github.com/AurielSolaris/Nishi/releases) for official packages when they become available.
+
+## Build from source today
+
+If you want to try the current Kotlin editor, use the source checkout and Gradle wrapper. The first build may download Gradle and its dependencies. Subsequent launches can use the local cache.
+
+### Requirements
 
 - Git and a JDK. The build targets Java 17. The project README records a verification run with JDK 25.
-- Windows is the tested platform. The macOS and Linux commands below are documented in the repository and remain unverified on those platforms.
+- Windows is the tested platform. The macOS and Linux commands below are documented in the repository.
 
 ## Run the editor
 

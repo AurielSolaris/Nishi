@@ -64,12 +64,24 @@ test('static Markdown, navigation, metadata, images, routes and all internal lin
     assert.ok(find('title') && textContent(find('title')).includes(page.title), address);
     assert.ok(tags.some((tag) => tag.tagName === 'meta' && attr(tag, 'name') === 'description' &&
       attr(tag, 'content') === page.description), address);
-    assert.ok(!find('script'), `Unexpected client script in ${address}`);
+    const scripts = tags.filter(({ tagName }) => tagName === 'script');
+    assert.equal(scripts.filter((tag) => attr(tag, 'type') === 'module').length, 1, address);
+    const ld = scripts.filter((tag) => attr(tag, 'type') === 'application/ld+json');
+    assert.equal(ld.length, site && page.route === '/' ? 1 : 0, address);
+    if (ld.length) {
+      const schema = JSON.parse(textContent(ld[0]));
+      assert.equal(schema['@type'], 'WebSite');
+      assert.equal(schema.url, new URL(address, site).href);
+    }
+    assert.equal(scripts.length, 1 + ld.length);
+    assert.ok(tags.some((tag) => attr(tag, 'rel') === 'apple-touch-icon' && attr(tag, 'sizes') === '180x180'));
+    assert.ok(tags.some((tag) => attr(tag, 'name') === 'apple-mobile-web-app-title' && attr(tag, 'content') === 'Nishi'));
+    assert.ok(tags.some((tag) => attr(tag, 'rel') === 'manifest' && attr(tag, 'href') === sitePath('/site.webmanifest')));
 
     const navs = tags.filter(({ tagName }) => tagName === 'nav');
     for (const nav of navs) {
       const links = [...elements(nav)].filter(({ tagName }) => tagName === 'a');
-      const expected = attr(nav, 'aria-label') === 'Page tabs' || page !== errorPage ? [address] : [];
+      const expected = attr(nav, 'aria-label') === 'File explorer' && page !== errorPage ? [address] : [];
       assert.deepEqual(links.filter((a) => attr(a, 'aria-current') === 'page').map((a) => attr(a, 'href')), expected);
       if (attr(nav, 'aria-label') === 'File explorer') {
         assert.deepEqual(links.map((link) => attr(link, 'href')), pages.map((file) => sitePath(file.route)));
@@ -78,6 +90,15 @@ test('static Markdown, navigation, metadata, images, routes and all internal lin
 
     const canonical = tags.find((tag) => tag.tagName === 'link' && attr(tag, 'rel') === 'canonical');
     assert.equal(canonical && attr(canonical, 'href'), site && page !== errorPage ? new URL(address, site).href : undefined);
+
+    if (canonical) {
+      const meta = (key) => tags.find((tag) => attr(tag, 'property') === key || attr(tag, 'name') === key);
+      const image = new URL(attr(meta('og:image'), 'content'));
+      assert.equal(image.origin, new URL(site).origin);
+      assert.ok((await readFile(artifact(image.pathname))).length);
+      assert.equal(attr(meta('og:url'), 'content'), attr(canonical, 'href'));
+      assert.equal(attr(meta('twitter:card'), 'content'), 'summary_large_image');
+    }
 
     for (const tag of tags) {
       const value = ['a', 'link'].includes(tag.tagName) ? attr(tag, 'href') : attr(tag, 'src');
@@ -105,6 +126,15 @@ test('static Markdown, navigation, metadata, images, routes and all internal lin
   assert.ok(documents.get(sitePath('/benchmarks/')).some(({ tagName }) => tagName === 'blockquote'));
   assert.ok(documents.get(sitePath(errorPage.route)).some((tag) => tag.tagName === 'meta' && attr(tag, 'content') === 'noindex'));
 
+  const manifest = JSON.parse(await readFile(artifact(sitePath('/site.webmanifest')), 'utf8'));
+  assert.equal(manifest.start_url, sitePath('/'));
+  assert.equal(manifest.scope, sitePath('/'));
+  assert.deepEqual(manifest.icons.map((icon) => icon.sizes), ['192x192', '512x512']);
+  for (const icon of manifest.icons) {
+    const bytes = await readFile(artifact(icon.src));
+    assert.equal(bytes.readUInt32BE(16), Number(icon.sizes.split('x')[0]));
+    assert.equal(bytes.readUInt32BE(20), Number(icon.sizes.split('x')[1]));
+  }
   const robots = await readFile(artifact(sitePath('/robots.txt')), 'utf8');
   assert.match(robots, /User-agent: \*\nAllow: \//);
   if (site) {
@@ -148,7 +178,7 @@ test('production output contains only public assets and fits first-load budgets'
   const files = await readdir(output, { recursive: true, withFileTypes: true });
   for (const file of files.filter((entry) => entry.isFile())) {
     const name = file.name;
-    assert.ok(/^(?:(?:index|404)\.html|robots\.txt|sitemap\.xml|(?:apache|lucide|notice|open-sans|jetbrains-mono)\.txt|[\w.-]+\.(?:png|webp|css|woff2))$/.test(name), name);
+    assert.ok(/^(?:(?:index|404)\.html|robots\.txt|sitemap\.xml|site\.webmanifest|(?:apache|lucide|notice|open-sans|jetbrains-mono)\.txt|[\w.-]+\.(?:png|webp|css|woff2|js))$/.test(name), name);
   }
 
   const html = await readFile(artifact(sitePath('/')), 'utf8');
@@ -166,7 +196,11 @@ test('production output contains only public assets and fits first-load budgets'
   }
   const gzip = css.reduce((total, file) => total + gzipSync(file).length, 0);
   const brotli = css.reduce((total, file) => total + brotliCompressSync(file).length, 0);
-  assert.equal(tags.filter(({ tagName }) => tagName === 'script').length, 0);
+  const modules = tags.filter((tag) => tag.tagName === 'script' && attr(tag, 'type') === 'module');
+  const js = await Promise.all(modules.map((tag) => attr(tag, 'src')
+    ? readFile(artifact(attr(tag, 'src'))) : Buffer.from(textContent(tag))));
+  const jsGzip = js.reduce((total, file) => total + gzipSync(file).length, 0);
+  assert.ok(jsGzip > 0 && jsGzip <= 4096, `Quick Access script: ${jsGzip} B gzip`);
   assert.ok(gzip > 0 && gzip <= 30 * 1024 && brotli <= 30 * 1024);
-  t.diagnostic(`Home first load: JavaScript 0 B; CSS ${gzip} B gzip / ${brotli} B Brotli`);
+  t.diagnostic(`Home first load: JavaScript ${jsGzip} B gzip; CSS ${gzip} B gzip / ${brotli} B Brotli`);
 });

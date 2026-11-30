@@ -1,24 +1,26 @@
 # Editor features
 
-These capabilities are available in the Kotlin/JVM workbench. Windows is the tested platform.
+Nishi combines a Swing editing workbench with Compose controls for the file picker, explorer, and theme editor. The sections below describe what’s available in the Kotlin editor today.
 
 ## Editing and navigation
 
-- **Files and workspaces.** Open an individual UTF-8 file or browse a folder in the explorer.
-- **Split views.** Each view has its own caret and shares the document and undo history with the other view.
-- **Find and replace.** Enable case matching, whole-word matching, or regular expressions. Replace All can be undone in a single step.
-- **Editor controls.** Set font size, tab width, line wrapping, line numbers, and current-line highlighting for the current session.
+- **Files and workspaces.** Open a single UTF-8 file or browse a folder. Use arrow keys in the explorer to move through files and expand folders.
+- **Split views.** Keep two parts of one file visible at the same time. Each view has its own caret, and both share the document and undo history.
+- **Find and replace.** Match case, search whole words, or use regular expressions. Undo a Replace All operation in one step.
+- **Editor controls.** Change the editor font size, tab width, wrapping, line numbers, and current-line highlight for the session.
 
-- **Color themes.** Switch themes in the Compose theme page. Night is built in, custom themes can override colors and fonts, and Nishi saves your selection. [Theme setup](/docs/#color-themes)
+## Syntax and language tools
 
-## Highlighting and language modes
+Nishi uses bundled TextMate grammars for Kotlin, Java, JavaScript, TypeScript, Python, Rust, Go, HTML, CSS, Markdown, and other formats. TextMate highlighting handles embedded CSS and JavaScript in HTML and supported fenced code blocks inside Markdown. Change the language mode on a tab to control which grammar it uses.
 
-Bundled TextMate grammars cover HTML, CSS, SCSS, JavaScript, TypeScript, JSX, TSX, Java, Kotlin, Groovy, Bash, Batch, Go, JSON, JSONC, Markdown, Python, and Rust. Nishi also highlights embedded CSS and JavaScript in HTML and supported fenced blocks in Markdown.
+Connect a separately installed language server for diagnostics, hover documentation, and navigation to definitions, declarations, or references. Split views share the connection for their document. The status bar shows the connection state and reported errors or warnings. [Set up a language server](/docs/#language-servers).
 
-The Compose picker handles opening files and folders and saving to a new file. The Compose explorer browses workspace files and supports arrow-key navigation. The workbench adjusts the sidebar as the window narrows. The language picker lets you select a mode per tab or return to filename detection. Connect an installed language server to see diagnostics in the editor and request hover documentation or navigate to definitions, declarations, and references. [Language-server setup](/docs/#language-servers).
+## Themes and layout
+
+Start with Night or open **Editor Settings → Theme…** to edit colors and fonts. Changes preview in the workbench as you type. Save the result as its own theme to switch back to it later. The sidebar also adapts to the width of the window, so a compact layout leaves more room for the editor. [Customize the theme](/docs/#color-themes).
 
 ## Saves and recovery
 
-Nishi preserves a file’s line-ending style and UTF-8 byte-order mark, checks for external changes before overwriting, and keeps each open tab attached to its original workspace. A local journal restores unsaved edits as drafts on the next launch and flags disk conflicts in the tab strip.
+When saving, Nishi preserves the file’s line endings and UTF-8 byte-order mark. If another program modified the file on disk, Nishi flags the conflict before replacing it. Use **Save to New File…** to keep your edits in a separate file.
 
-[Learn the workbench controls](/docs/)
+The local journal keeps unsaved edits available after a restart. Recovered drafts use their original workspace, even after you open another folder. [Learn about the workbench and draft recovery](/docs/).

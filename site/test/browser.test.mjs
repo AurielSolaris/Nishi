@@ -37,7 +37,7 @@ test('deep links, refresh, back, forward and real 404 without JavaScript', async
       assert.equal((await page.goto(origin + entry.route)).status(), 200, entry.route);
       assert.equal((await page.reload()).status(), 200, entry.route);
       assert.equal(await page.locator('main h1').count(), 1);
-      for (const label of ['File explorer', 'Page tabs']) {
+      for (const label of ['File explorer']) {
         const active = page.getByRole('navigation', { name: label }).locator('[aria-current="page"]');
         assert.equal(await active.getAttribute('href'), entry.route);
       }
@@ -52,7 +52,7 @@ test('deep links, refresh, back, forward and real 404 without JavaScript', async
     assert.equal(new URL(page.url()).pathname, '/download/');
     const [newTab] = await Promise.all([
       context.waitForEvent('page'),
-      page.getByRole('navigation', { name: 'Page tabs' }).getByText('docs.md').click({ modifiers: ['ControlOrMeta'] }),
+      page.getByRole('navigation', { name: 'File explorer' }).getByText('docs.md').click({ modifiers: ['ControlOrMeta'] }),
     ]);
     await newTab.waitForURL(origin + '/docs/');
     assert.equal(await newTab.locator('main h1').innerText(), 'Documentation');
@@ -61,6 +61,34 @@ test('deep links, refresh, back, forward and real 404 without JavaScript', async
     assert.equal(await page.locator('h1').innerText(), 'File not found');
     assert.equal((await page.goto(origin + '/.env.local')).status(), 404);
     assert.equal((await page.goto(origin + '/.git/config')).status(), 404);
+  } finally {
+    await context.close();
+  }
+});
+
+test('Quick Access remembers visits, supports native shortcuts and can close the active entry', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 950 } });
+  try {
+    const page = await context.newPage();
+    const quick = page.getByRole('navigation', { name: 'Quick Access' });
+    await page.goto(origin);
+    await quick.getByRole('link', { name: 'home.kt' }).waitFor();
+    assert.deepEqual(await quick.getByRole('link').allTextContents().then((names) => names.map((name) => name.trim())), ['home.kt']);
+    const sidebar = page.getByRole('navigation', { name: 'File explorer' });
+    assert.equal(await sidebar.getByRole('link').count(), pages.length);
+    await sidebar.getByRole('link', { name: 'docs.md' }).click();
+    await quick.getByRole('link', { name: 'docs.md' }).waitFor();
+    assert.equal(await quick.locator('[aria-current]').getAttribute('href'), '/docs/');
+    await quick.getByRole('button', { name: 'Remove docs.md from Quick Access' }).press('Enter');
+    assert.equal(new URL(page.url()).pathname, '/docs/');
+    assert.equal(await quick.getByRole('link', { name: 'docs.md' }).count(), 0);
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Remove home.kt from Quick Access');
+    await quick.getByRole('link', { name: 'home.kt' }).click();
+    await page.reload();
+    assert.equal(await quick.getByRole('link').count(), 1);
+    await sidebar.getByRole('link', { name: 'docs.md' }).click();
+    await quick.getByRole('link', { name: 'docs.md' }).waitFor();
+    assert.equal(await quick.getByRole('link').count(), 2);
   } finally {
     await context.close();
   }
@@ -121,9 +149,9 @@ for (const width of [320, 768, 1440]) {
       for (const entry of pages) {
         await page.goto(origin + entry.route);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), entry.route);
-        const active = page.getByRole('navigation', { name: 'Page tabs' }).locator('[aria-current]');
+        const active = page.locator('.desktop-explorer [aria-current]');
         assert.equal(await active.evaluate((link) => getComputedStyle(link).transitionDuration), '0s');
-        assert.ok(await active.evaluate((link) => link.getBoundingClientRect().right <= innerWidth), entry.route);
+        assert.ok(!(await page.getByRole('navigation', { name: 'Quick Access' }).isVisible()));
       }
 
       await page.goto(origin + '/benchmarks/');

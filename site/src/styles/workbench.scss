@@ -140,30 +140,43 @@ a:hover { color: var(--bright); }
 
 .mobile-explorer { display: none; }
 .tab-strip {
-  display: flex;
+  position: relative;
   overflow-x: auto;
   background: var(--chrome);
   border-bottom: 1px solid var(--border);
-  a {
-    display: inline-flex;
+  ul { display: flex; padding: 0; margin: 0; list-style: none; }
+  li {
+    display: flex;
     flex: 0 0 auto;
-    align-items: center;
-    gap: .55rem;
-    min-height: 2.75rem;
-    padding: .55rem 1rem;
     border-top: 2px solid transparent;
     border-right: 1px solid var(--border);
-    color: var(--muted);
-    font: .875rem var(--mono);
-    text-decoration: none;
-    &:hover { background: var(--hover); color: var(--bright); }
-    &:focus-visible { outline-offset: -4px; }
-    &[aria-current] {
+    &:has([aria-current]) {
       border-top-color: var(--accent-line);
       background: var(--editor);
-      color: var(--bright);
-      .icon { color: var(--accent); }
+      a { color: var(--bright); }
+      a .icon { color: var(--accent); }
     }
+  }
+  a, button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--muted);
+    &:hover { background: var(--hover); color: var(--bright); }
+    &:focus-visible { outline-offset: -4px; }
+  }
+  a {
+    gap: .55rem;
+    padding: .55rem .75rem;
+    font: .875rem var(--mono);
+    text-decoration: none;
+  }
+  button {
+    justify-content: center;
+    min-width: 2.75rem;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
   }
 }
 
@@ -216,7 +229,9 @@ article {
   }
 }
 
+.document.home { padding-inline: clamp(1.25rem, 3vw, 3.5rem); }
 .home article {
+  max-inline-size: 80rem;
   h1 {
     max-inline-size: 16ch;
     font-size: clamp(2.65rem, 5.9vw, 5.6rem);
@@ -257,6 +272,24 @@ article {
       border: 1px solid #354461;
       border-radius: .55rem;
       box-shadow: 0 1rem 2rem #070b14a0;
+    }
+  }
+}
+
+.features article {
+  > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: .8rem;
+    max-inline-size: none;
+    list-style: none;
+    padding: 0;
+    > li {
+      margin: 0;
+      padding: .85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: .45rem;
+      background: var(--panel);
     }
   }
 }

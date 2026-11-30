@@ -18,6 +18,12 @@ fun main() {
 }
 ```
 
+## Search, replace, and save
+
+Use Find to search within the active buffer. The controls support case matching, whole-word matching, and regular expressions. Expand Replace to change one match at a time or all matches together. A Replace All operation can be undone in one step.
+
+Use **Save to New File…** if you need a separate copy. If the original file changes on disk while you are editing, review the conflict before saving over it. Opening another workspace leaves existing tabs attached to their original files.
+
 ## Recover unsaved edits
 
 Nishi journals unsaved edits locally and reopens them as drafts on the next launch. A tab may show a disk conflict if its original file changed externally. Review the disk file and the recovered draft before deciding what to save.

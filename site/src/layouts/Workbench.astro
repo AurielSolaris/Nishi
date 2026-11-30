@@ -1,6 +1,7 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import crescent from '../../../desktop/src/main/resources/dev/nishi/desktop/nishi.png';
+import screenshot from '../../../docs/workbench.png';
 import Icon from '../components/Icon.astro';
 import FileList from '../components/FileList.astro';
 import { sitePath } from '../deployment.mjs';
@@ -15,9 +16,18 @@ const isHome = page.route === '/';
 const isError = page.route === errorPage.route;
 const title = isHome ? page.title : `${page.title} · Nishi`;
 const canonical = !isError && Astro.site ? new URL(sitePath(page.route), Astro.site) : undefined;
-const tabRoutes = ['/', '/docs/', '/download/'];
-const tabs = pages.filter((file) => tabRoutes.includes(file.route));
-if (!tabRoutes.includes(page.route)) tabs.unshift(page);
+const appleIcon = await getImage({ src: crescent, width: 180, height: 180, format: 'png' });
+const homeUrl = Astro.site && new URL(sitePath('/'), Astro.site);
+const shareImage = canonical && await getImage({ src: screenshot, width: 1200, height: 630, fit: 'cover', format: 'png' });
+const imageUrl = shareImage && new URL(shareImage.src, canonical);
+const structuredData = isHome && homeUrl && JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Nishi',
+  url: homeUrl.href,
+  description: page.description,
+  inLanguage: 'en',
+}).replaceAll('<', String.raw`\u003c`);
 ---
 <!doctype html>
 <html lang="en">
@@ -26,10 +36,27 @@ if (!tabRoutes.includes(page.route)) tabs.unshift(page);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={page.description} />
+    <meta name="application-name" content="Nishi" />
+    <meta name="apple-mobile-web-app-title" content="Nishi" />
+    <link rel="apple-touch-icon" sizes="180x180" href={appleIcon.src} />
+    <link rel="manifest" href={sitePath('/site.webmanifest')} />
     <meta name="theme-color" content="#0b0f19" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={page.description} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nishi" />
+    {imageUrl && <>
+      <meta property="og:image" content={imageUrl.href} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="Nishi’s desktop workbench showing a syntax-highlighted file" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={page.description} />
+      <meta name="twitter:image" content={imageUrl.href} />
+      <meta name="twitter:image:alt" content="Nishi’s desktop workbench showing a syntax-highlighted file" />
+    </>}
+    {structuredData && <script type="application/ld+json" is:inline set:html={structuredData} /> }
     {canonical && <link rel="canonical" href={canonical} />}
     {canonical && <meta property="og:url" content={canonical} />}
     {isError && <meta name="robots" content="noindex" />}
@@ -58,15 +85,21 @@ if (!tabRoutes.includes(page.route)) tabs.unshift(page);
         <FileList current={page} />
       </details>
       <div class="editor">
-        <nav class="tab-strip" aria-label="Page tabs">
-          {tabs.map((tab) => (
-            <a href={sitePath(tab.route)} aria-current={tab.route === page.route ? 'page' : undefined}>
-              <Icon name={tab.icon} />
-              {tab.filename}
-            </a>
-          ))}
+        <nav class="tab-strip" aria-label="Quick Access" data-current={isError ? '' : sitePath(page.route)} hidden>
+          <ul></ul>
+          <template>
+            {pages.map((tab) => (
+              <li data-route={sitePath(tab.route)}>
+                <a href={sitePath(tab.route)}><Icon name={tab.icon} /> {tab.filename}</a>
+                <button type="button" aria-label={`Remove ${tab.filename} from Quick Access`}><Icon name="x" /></button>
+              </li>
+            ))}
+          </template>
         </nav>
-        <main id="main-content" tabindex="-1" class:list={['document', { home: isHome }]}>
+        <script>
+          import '../quick-access';
+        </script>
+        <main id="main-content" tabindex="-1" class:list={['document', { home: isHome, features: page.route === '/features/' }]}>
           <div class="breadcrumb" aria-hidden="true">
             <Icon name="folder" /> nishi <Icon name="chevron-right" /> <span>{page.filename}</span>
           </div>

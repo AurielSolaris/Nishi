@@ -21,4 +21,8 @@ On Windows run:
 
 Use `./gradlew check` with the Unix wrapper. The [source setup](/download/) explains the JDK requirement and how to launch the editor.
 
-For site changes, use the npm commands in the website README in the `site` directory.
+## Check a website change
+
+From the `site/` directory, install dependencies with `bun install --frozen-lockfile`. Build with `bun run build`, run Astro checks with `bun run check`, and verify generated pages with `bun run test`. Use `bun run test:browser` to exercise navigation and accessibility in Chromium.
+
+For a UI issue, include your browser, viewport width, and the page or shortcut that triggered it. For a desktop issue, share a small example file or workspace when possible and remove private paths or contents from logs.

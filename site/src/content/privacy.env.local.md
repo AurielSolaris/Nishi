@@ -2,7 +2,7 @@
 
 ## Website
 
-The website serves static pages and local assets. It includes no analytics, third-party trackers, cookies, or browser-storage code. A hosting provider may keep ordinary request logs. The repository, source, release, and issue links take you to GitHub, where GitHub’s own policies apply.
+The website serves static pages and local assets. It includes no analytics, third-party trackers, or cookies. Quick Access keeps a list of visited Nishi pages in local browser storage. Removing a shortcut updates that list. The site never transmits the list. You can also clear it by deleting local site data in your browser. A hosting provider may keep ordinary request logs. The repository, source, release, and issue links take you to GitHub, where GitHub’s own policies apply.
 
 `privacy.env.local` is the display name for this public document.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Recent Kotlin workbench changes
+
+- [Live theme customization and accessible contrast](https://github.com/AurielSolaris/Nishi/commit/123d37ef5dca2a1fe1c9cf24ec5a697f9ff3db61) added editable theme values, a settings entry, and contrast adjustments for the explorer and Compose controls.
+- [Language servers and Compose workspace controls](https://github.com/AurielSolaris/Nishi/commit/f840b9a341f94362b72a8da2a9e10d459aa3c737) added local diagnostics and navigation, the Compose file picker and explorer, and an adaptive desktop layout.
+
 ## Kotlin/JVM development
 
 - [TextMate highlighting and standalone files](https://github.com/AurielSolaris/Nishi/commit/a1c8547a90665538cb61a10c1ac8b809ae874dc2) added bundled grammars and direct file editing to the Kotlin workbench.
