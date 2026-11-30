@@ -4,13 +4,13 @@ The Kotlin rewrite keeps the project’s dark workbench and split editing while 
 
 ## Available
 
-Editing, workspace navigation, split views, find and replace, TextMate grammars, per-tab language modes, safer saves, and local draft recovery are in the current Kotlin source. See the [feature reference](/features/) for details.
+Editing, workspace navigation, split views, find and replace, TextMate grammars, per-tab language modes, language-server diagnostics, hover, and navigation, safer saves, and local draft recovery are in the current Kotlin source. See the [feature reference](/features/) for details.
 
 ## Planned
 
 - File watching for external changes.
 - Idle buffer eviction.
-- Language-server connections, followed by capabilities such as completion and diagnostics. Current builds detect the matching server command locally.
+- Language-server completion, signature help, workspace edits, symbols, and semantic highlighting.
 - [Extensions and Lua support](/extensions/).
 - An integrated terminal.
 

@@ -53,13 +53,17 @@ internal class LanguageStatus(
         serverLabel.isVisible = false
     }
 
-    fun update(tab: EditorTab?) {
+    fun update(tab: EditorTab?, connection: Pair<String, String?>? = null) {
         worker?.cancel(true)
         worker = null
         languageButton.text = tab?.language?.label.orEmpty()
         languageButton.isVisible = tab != null
         languageButton.accessibleContext.accessibleName =
             tab?.let { "Change language mode. Current language: ${it.language.label}." }
+        if (connection != null) {
+            setConnection(tab, connection)
+            return
+        }
         setServer(null)
         if (tab == null || !detector.supports(tab.language)) return
         val binding = tab.binding ?: return
@@ -92,6 +96,13 @@ internal class LanguageStatus(
                 }
             }
         }.also { it.execute() }
+    }
+
+    fun setConnection(tab: EditorTab?, connection: Pair<String, String?>) {
+        val errors = tab?.diagnostics.orEmpty().count { it.severity == 1 }
+        val warnings = tab?.diagnostics.orEmpty().count { it.severity == 2 }
+        val counts = if (errors + warnings == 0) "" else " · $errors E / $warnings W"
+        setServer(connection.first + counts, connection.second)
     }
 
     private fun setServer(text: String?, detail: String? = null) {

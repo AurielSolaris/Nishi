@@ -15,7 +15,7 @@ These capabilities are available in the Kotlin/JVM workbench. Windows is the tes
 
 Bundled TextMate grammars cover HTML, CSS, SCSS, JavaScript, TypeScript, JSX, TSX, Java, Kotlin, Groovy, Bash, Batch, Go, JSON, JSONC, Markdown, Python, and Rust. Nishi also highlights embedded CSS and JavaScript in HTML and supported fenced blocks in Markdown.
 
-The language picker lets you select a mode per tab or return to filename detection. The status bar reports matching language-server commands on `PATH`. Language-server connections, completion, diagnostics, and semantic highlighting are [planned](/roadmap/#planned).
+The Compose picker handles opening files and folders and saving to a new file. The Compose explorer browses workspace files and supports arrow-key navigation. The workbench adjusts the sidebar as the window narrows. The language picker lets you select a mode per tab or return to filename detection. Connect an installed language server to see diagnostics in the editor and request hover documentation or navigate to definitions, declarations, and references. [Language-server setup](/docs/#language-servers).
 
 ## Saves and recovery
 

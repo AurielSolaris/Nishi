@@ -1,11 +1,15 @@
 package dev.nishi.desktop
 
 import dev.nishi.editor.EditorDocument
+import dev.nishi.editor.NishiTheme
 import dev.nishi.workspace.DraftJournal
+import dev.nishi.workspace.LspLocation
+import dev.nishi.workspace.LspNavigation
 import dev.nishi.workspace.SaveConflict
 import dev.nishi.workspace.Workspace
 import dev.nishi.workspace.WorkspaceFile
 import java.awt.BorderLayout
+import java.awt.Container
 import java.awt.Dimension
 import java.awt.event.ActionEvent
 import java.awt.event.InputEvent
@@ -19,7 +23,6 @@ import javax.swing.BorderFactory
 import javax.swing.AbstractAction
 import javax.swing.BoxLayout
 import javax.swing.JComponent
-import javax.swing.JFileChooser
 import javax.swing.JFrame
 import javax.swing.JMenuItem
 import javax.swing.JOptionPane
@@ -38,9 +41,19 @@ internal class NishiWindow(
     private val status = Night.label("Ready", 11)
     private val cursorStatus = Night.label("", 11).apply { horizontalAlignment = SwingConstants.RIGHT }
     private val languageStatus = LanguageStatus(::chooseLanguage)
+    private val servers: EditorLanguageServers = EditorLanguageServers({ activeTab }, {
+        val tab = activeTab
+        val connection = serversStatus(tab)
+        if (connection == null) languageStatus.update(tab)
+        else languageStatus.setConnection(tab, connection)
+    }, { status.text = it }, ::openLocation)
+
+    private fun serversStatus(tab: EditorTab?): Pair<String, String?>? = servers.status(tab)
+
     private val languagePicker = LanguagePicker(
         onChoose = { language ->
             activeTab?.let { tab ->
+                servers.disconnect(tab)
                 tab.languageOverride = language
                 languageStatus.update(tab)
             }
@@ -65,8 +78,20 @@ internal class NishiWindow(
         defaultCloseOperation = DO_NOTHING_ON_CLOSE
         isUndecorated = true
         iconImage = WorkbenchIcons.brand
-        minimumSize = Dimension(760, 480)
-        setSize(1280, 820)
+        val display = graphicsConfiguration
+        val insets = toolkit.getScreenInsets(display)
+        val startup = WorkbenchLayout.startupSize(
+            display.bounds.width - insets.left - insets.right,
+            display.bounds.height - insets.top - insets.bottom,
+        )
+        minimumSize = Dimension(minOf(480, startup.width), minOf(320, startup.height))
+        size = startup
+        contentPane.layout = object : BorderLayout() {
+            override fun layoutContainer(target: Container) {
+                sidebar.arrange(WorkbenchLayout.forWidth(target.width))
+                super.layoutContainer(target)
+            }
+        }
         setLocationByPlatform(true)
         add(chrome, BorderLayout.NORTH)
         add(sidebar, BorderLayout.WEST)
@@ -99,7 +124,12 @@ internal class NishiWindow(
         })
     }
 
-    fun openFolder(directory: Path) = attempt {
+    fun updateTheme(theme: NishiTheme) {
+        Night.apply(theme, this)
+        explorer.updateTheme(theme)
+    }
+
+    fun openFolder(directory: Path): Unit = attempt {
         val next = Workspace.open(directory)
         explorer.mount(next)
         workspace = next
@@ -148,11 +178,8 @@ internal class NishiWindow(
         }
     }
 
-    private fun chooseFolder() {
-        val picker = JFileChooser(workspace?.root?.toFile())
-        picker.fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
-        picker.dialogTitle = "Open workspace folder"
-        if (picker.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) openFolder(picker.selectedFile.toPath())
+    private fun chooseFolder() = attempt {
+        filePicker.choose(this, FilePickerMode.FOLDER, workspace?.root, null)?.let(::openFolder)
     }
 
     private fun chooseFile() = attempt {
@@ -175,7 +202,7 @@ internal class NishiWindow(
 
     private fun refreshExplorer() = attempt {
         workspace?.let(explorer::mount)
-        languageStatus.update(activeTab)
+        languageStatus.update(activeTab, servers.status(activeTab))
     }
 
     private fun openFile(mounted: Workspace, file: WorkspaceFile) = attempt {
@@ -201,6 +228,21 @@ internal class NishiWindow(
         )
     }
 
+    private fun openLocation(location: LspLocation) = attempt {
+        val binding = selectedFile(location.path, activeTab?.binding?.workspace)
+        openFile(binding.workspace, binding.file)
+        val tab = activeTab?.takeIf {
+            it.binding?.file?.let { file -> file.root.resolve(file.relativePath) } ==
+                binding.file.root.resolve(binding.file.relativePath)
+        } ?: return@attempt
+        val area = tab.activeArea
+        val line = location.position.line.coerceIn(0, area.lineCount - 1)
+        val start = area.getLineStartOffset(line)
+        val end = area.getLineEndOffset(line) - if (line < area.lineCount - 1) 1 else 0
+        area.caretPosition = start + location.position.character.coerceAtMost(end - start)
+        area.requestFocusInWindow()
+    }
+
     private fun newBuffer() {
         val home = workspace
         addTab(
@@ -222,6 +264,7 @@ internal class NishiWindow(
 
     private fun edited(tab: EditorTab) {
         updateTabLabel(tab)
+        servers.changed(tab)
         draftTimer.restart()
         find.refresh()
     }
@@ -237,7 +280,7 @@ internal class NishiWindow(
         updateTitle(tab)
         status.text = tab?.location ?: "Ready"
         if (tab == null) cursorStatus.text = "" else updateCursor(tab)
-        languageStatus.update(tab)
+        languageStatus.update(tab, servers.status(tab))
         find.refresh()
     }
 
@@ -293,9 +336,11 @@ internal class NishiWindow(
             }
             throw conflict
         }
+        if (original?.file != target.file) servers.disconnect(tab)
         tab.binding = target.copy(fingerprint = fingerprint)
         tab.hasDiskConflict = false
         tab.state.markSaved(snapshot)
+        servers.saved(tab)
         updateTabLabel(tab)
         if (original?.file != target.file) languageStatus.update(tab)
         journal.drop(tab.id)
@@ -328,7 +373,13 @@ internal class NishiWindow(
             ) != JOptionPane.YES_OPTION
         ) return@attempt
         journal.drop(tab.id)
+        servers.disconnect(tab)
         tabs.removeTab(tab)
+    }
+
+    override fun dispose() {
+        servers.close()
+        super.dispose()
     }
 
     private fun closeWindow() {
@@ -369,6 +420,21 @@ internal class NishiWindow(
         item("Find…", "find", KeyEvent.VK_F) { find.open() }
         item("Replace…", "replace", KeyEvent.VK_H) { find.open(withReplace = true) }
         item("Change Language Mode…", "language-mode", KeyEvent.VK_L, shift = true, action = ::chooseLanguage)
+        item("Connect or Disconnect Language Server", "lsp-toggle", KeyEvent.VK_K, shift = true) {
+            activeTab?.let(servers::toggle)
+        }
+        item("Show Hover Documentation", "lsp-hover", KeyEvent.VK_I, shift = true) {
+            activeTab?.let(servers::hover)
+        }
+        item("Go to Definition", "lsp-definition", KeyEvent.VK_D, shift = true) {
+            activeTab?.let { servers.navigate(it, LspNavigation.DEFINITION) }
+        }
+        menu.add(JMenuItem("Go to Declaration").apply {
+            addActionListener { activeTab?.let { servers.navigate(it, LspNavigation.DECLARATION) } }
+        })
+        item("Find References", "lsp-references", KeyEvent.VK_R, shift = true) {
+            activeTab?.let { servers.navigate(it, LspNavigation.REFERENCES) }
+        }
         menu.addSeparator()
         item("Split Editor", "split", KeyEvent.VK_BACK_SLASH) { activeTab?.split() }
         item("Toggle Explorer", "explorer", KeyEvent.VK_B, action = sidebar::toggleExplorer)

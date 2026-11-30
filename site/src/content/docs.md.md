@@ -4,7 +4,7 @@
 
 ## Open and edit
 
-1. Choose **Open File…** for a single file or **Open Folder…** to browse a workspace.
+1. Choose **Open File…** for a single file or **Open Folder…** to browse a workspace. Use the arrow keys in the explorer to move through the list or expand and collapse folders. Press Enter to open the selected file.
 2. Choose **New** for an untitled buffer. **Save** opens a file chooser when the buffer has no path.
 3. Use the split control at the right of the tab strip to open a second view of the same buffer. Edits and undo history are shared.
 4. Click the language in the bottom-right status bar to open the searchable picker. Select a mode for the current tab or choose **Auto Detect** to restore filename-based selection.
@@ -21,6 +21,18 @@ fun main() {
 ## Recover unsaved edits
 
 Nishi journals unsaved edits locally and reopens them as drafts on the next launch. A tab may show a disk conflict if its original file changed externally. Review the disk file and the recovered draft before deciding what to save.
+
+## Language servers
+
+Open a saved file and choose **Connect or Disconnect Language Server** from the workbench menu. The status bar reports the connection and diagnostic counts. Choose **Show Hover Documentation** with the caret on a symbol. Use **Go to Definition**, **Go to Declaration**, or **Find References** when the server supports those commands. Each document has its own connection, shared by its split views.
+
+Install your server separately. Nishi detects a matching executable on `PATH`. Set an absolute executable path and arguments per language in `~/.nishi/language-servers.json`, or in `.nishi/language-servers.json` in the workspace root. Workspace launch commands require confirmation.
+
+```json
+{
+  "python": ["/opt/python-tools/bin/pyright-langserver", "--stdio"]
+}
+```
 
 ## Color themes
 
@@ -48,5 +60,7 @@ syntax.keyword=#E0BEFF
 | `Ctrl+F` / `Ctrl+H` | Find / replace |
 | `Ctrl+Shift+T` | Open the theme page |
 | `Ctrl+Shift+L` | Select language mode |
+| `Ctrl+Shift+K` | Connect or disconnect the language server |
+| `Ctrl+Shift+I` | Show hover documentation |
 | `Ctrl+\` | Toggle split view |
 | `Ctrl+B` / `Ctrl+,` | Toggle explorer / editor settings |

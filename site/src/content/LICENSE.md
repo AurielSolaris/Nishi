@@ -8,3 +8,5 @@
 | Third-party dependencies, assets, and themes | Their respective upstream licenses |
 
 See the [Nishi notice](/licenses/notice.txt) and [desktop third-party inventory](https://github.com/AurielSolaris/Nishi/blob/main/THIRD_PARTY_LICENSE.md) for attribution. The website reuses Nishi artwork and the workbench’s [Lucide icons](/licenses/lucide.txt). The bundled [TextMate grammars](https://github.com/AurielSolaris/Nishi/blob/main/editor-core/src/main/resources/dev/nishi/editor/grammars/UPSTREAM.md) have their own source and license records.
+
+The website serves [Open Sans](/licenses/open-sans.txt) and [JetBrains Mono](/licenses/jetbrains-mono.txt) under the SIL Open Font License.

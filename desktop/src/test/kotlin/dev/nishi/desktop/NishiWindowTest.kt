@@ -12,7 +12,6 @@ import dev.nishi.editor.FileText
 import dev.nishi.editor.Language
 import javax.swing.JButton
 import javax.swing.JTextField
-import javax.swing.JTree
 import javax.swing.SwingUtilities
 import org.junit.Assume.assumeFalse
 import org.junit.Rule
@@ -38,9 +37,8 @@ class NishiWindowTest {
             val window = NishiWindow(journal)
             try {
                 window.openFolder(first)
-                val explorer = descendants(window.contentPane).filterIsInstance<JTree>().single()
-                explorer.setSelectionRow(0)
-                explorer.actionMap.get("open-file").actionPerformed(ActionEvent(explorer, 0, "open"))
+                val explorer = descendants(window.contentPane).filterIsInstance<WorkspaceExplorer>().single()
+                explorer.activate(explorer.rootEntries.single())
                 val tab = descendants(window.contentPane).filterIsInstance<EditorTab>().single { it.isVisible }
                 tab.activeArea.append("saved\n")
                 window.openFolder(second)
@@ -70,6 +68,63 @@ class NishiWindowTest {
     }
 
     @Test
+    fun resizingPreservesSplitEditorStateAndUndo() {
+        assumeFalse(GraphicsEnvironment.isHeadless())
+        val journal = DraftJournal(temporary.newFolder("resize-journal").toPath())
+        val workspace = temporary.newFolder("resize-workspace").toPath()
+        Files.writeString(workspace.resolve("example.txt"), "first")
+        lateinit var window: NishiWindow
+        lateinit var tab: EditorTab
+        lateinit var active: javax.swing.JTextArea
+        lateinit var sidebar: WorkbenchSidebar
+        lateinit var explorer: WorkspaceExplorer
+        lateinit var explorerPanel: androidx.compose.ui.awt.ComposePanel
+        SwingUtilities.invokeAndWait {
+            window = NishiWindow(journal)
+            window.setSize(1200, 700)
+            window.isVisible = true
+            window.openFolder(workspace)
+            explorer = descendants(window.contentPane).filterIsInstance<WorkspaceExplorer>().single()
+            explorerPanel = descendants(explorer).filterIsInstance<androidx.compose.ui.awt.ComposePanel>().single()
+            explorer.activate(explorer.rootEntries.single())
+            tab = descendants(window.contentPane).filterIsInstance<EditorTab>().single()
+            sidebar = descendants(window.contentPane).filterIsInstance<WorkbenchSidebar>().single()
+            tab.split()
+            active = tab.activeArea
+            active.append(" second")
+            active.caretPosition = 3
+            window.setSize(620, 500)
+        }
+        SwingUtilities.invokeAndWait {
+            try {
+                window.validate()
+                assertEquals(Night.railWidth, sidebar.width)
+                assertTrue(tab.activeArea === active)
+                assertEquals(3, active.caretPosition)
+                assertEquals("first second", active.text)
+                tab.undo()
+                assertEquals("first", active.text)
+                window.setSize(1200, 700)
+            } catch (error: Throwable) {
+                window.dispose()
+                throw error
+            }
+        }
+        SwingUtilities.invokeAndWait {
+            try {
+                window.validate()
+                assertEquals(Night.railWidth + Night.sidebarWidth, sidebar.width)
+                assertTrue(explorerPanel.isShowing)
+                assertTrue(descendants(explorer).any { it === explorerPanel })
+                assertEquals("example.txt", explorer.rootEntries.single().file.name)
+                assertTrue(tab.activeArea === active)
+            } finally {
+                window.dispose()
+            }
+        }
+    }
+
+    @Test
     fun replacingRegexMatchesFromTheDockedBarIsOneUndoStep() {
         SwingUtilities.invokeAndWait {
             val original = "tag one, tag two"
@@ -87,6 +142,32 @@ class NishiWindowTest {
             assertEquals("tag one!, tag two!", tab.activeArea.text)
             tab.undo()
             assertEquals(original, tab.activeArea.text)
+        }
+    }
+
+    @Test
+    fun composeFolderPickerRendersAndCanBeCancelled() {
+        assumeFalse(GraphicsEnvironment.isHeadless())
+        configureComposeRenderer()
+        val directory = temporary.newFolder("compose-picker").toPath()
+        Files.createDirectory(directory.resolve("child"))
+        SwingUtilities.invokeAndWait {
+            val owner = javax.swing.JFrame()
+            try {
+                owner.setSize(550, 420)
+                owner.isVisible = true
+                var found = false
+                javax.swing.Timer(1200) {
+                    val dialog = owner.ownedWindows.filterIsInstance<javax.swing.JDialog>()
+                        .singleOrNull { it.isShowing }
+                    found = dialog?.contentPane is androidx.compose.ui.awt.ComposePanel
+                    dialog?.dispatchEvent(WindowEvent(dialog, WindowEvent.WINDOW_CLOSING))
+                }.apply { isRepeats = false }.start()
+                assertEquals(null, desktopFilePicker.choose(owner, FilePickerMode.FOLDER, directory, null))
+                assertTrue(found)
+            } finally {
+                owner.dispose()
+            }
         }
     }
 
@@ -115,7 +196,7 @@ class NishiWindowTest {
                 assertEquals("standalone\nupdated\n", Files.readString(path))
                 command(window, "open-file")
                 assertEquals(1, descendants(window.contentPane).filterIsInstance<EditorTab>().count())
-                assertEquals(0, descendants(window.contentPane).filterIsInstance<JTree>().single().rowCount)
+                assertTrue(descendants(window.contentPane).filterIsInstance<WorkspaceExplorer>().single().rootEntries.isEmpty())
                 assertEquals(listOf(FilePickerMode.SAVE, FilePickerMode.OPEN), modes)
             } finally {
                 window.dispose()
@@ -133,9 +214,8 @@ class NishiWindowTest {
             val window = NishiWindow(journal)
             try {
                 window.openFolder(workspace)
-                val explorer = descendants(window.contentPane).filterIsInstance<JTree>().single()
-                explorer.setSelectionRow(0)
-                explorer.actionMap.get("open-file").actionPerformed(ActionEvent(explorer, 0, "open"))
+                val explorer = descendants(window.contentPane).filterIsInstance<WorkspaceExplorer>().single()
+                explorer.activate(explorer.rootEntries.single())
                 val tab = descendants(window.contentPane).filterIsInstance<EditorTab>().single()
                 val button = descendants(window.contentPane).filterIsInstance<JButton>().single { it.name == "language-mode" }
                 val picker = descendants(window.contentPane).filterIsInstance<LanguagePicker>().single()

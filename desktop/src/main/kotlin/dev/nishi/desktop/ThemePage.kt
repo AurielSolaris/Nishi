@@ -31,6 +31,7 @@ import androidx.compose.ui.awt.ComposePanel
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontFamily
+import dev.nishi.editor.NishiTheme
 import dev.nishi.editor.ThemeRegistry
 import dev.nishi.workspace.ThemeFiles
 import kotlinx.coroutines.Dispatchers
@@ -44,12 +45,10 @@ import javax.swing.WindowConstants
 internal fun showThemes(owner: JFrame, registry: ThemeRegistry, files: ThemeFiles) {
     val dialog = JDialog(owner, "Themes", Dialog.ModalityType.DOCUMENT_MODAL)
     dialog.defaultCloseOperation = WindowConstants.DISPOSE_ON_CLOSE
-    dialog.contentPane = ComposePanel().apply {
-        setContent {
-            ThemePage(registry, files) { saving ->
-                dialog.defaultCloseOperation = if (saving) WindowConstants.DO_NOTHING_ON_CLOSE
-                    else WindowConstants.DISPOSE_ON_CLOSE
-            }
+    dialog.contentPane = nishiComposePanel {
+        ThemePage(registry, files) { saving ->
+            dialog.defaultCloseOperation = if (saving) WindowConstants.DO_NOTHING_ON_CLOSE
+                else WindowConstants.DISPOSE_ON_CLOSE
         }
     }
     dialog.setSize(440, 440)
@@ -70,15 +69,7 @@ private fun ThemePage(registry: ThemeRegistry, files: ThemeFiles, onSaving: (Boo
     }
     val colors = current.colors
     fun rgb(value: Int) = Color(value or (0xFF shl 24))
-    MaterialTheme(typography = Typography(defaultFontFamily = FontFamily(current.typography.ui)), colors = darkColors(
-        primary = rgb(colors.primary),
-        secondary = rgb(colors.secondary),
-        background = rgb(colors.primaryBackground),
-        surface = rgb(colors.secondaryBackground),
-        onBackground = rgb(colors.foreground),
-        onSurface = rgb(colors.foreground),
-        error = rgb(colors.error),
-    )) {
+    NishiComposeTheme(current) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colors.background) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
                 Text("Color theme", style = MaterialTheme.typography.h5)
@@ -129,4 +120,25 @@ private fun ThemePage(registry: ThemeRegistry, files: ThemeFiles, onSaving: (Boo
             }
         }
     }
+}
+
+@Composable
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+internal fun NishiComposeTheme(theme: NishiTheme, content: @Composable () -> Unit) {
+    val colors = theme.colors
+    fun rgb(value: Int) = Color(value or (0xFF shl 24))
+    MaterialTheme(typography = Typography(defaultFontFamily = FontFamily(theme.typography.ui)), colors = darkColors(
+        primary = rgb(colors.primary),
+        secondary = rgb(colors.secondary),
+        background = rgb(colors.primaryBackground),
+        surface = rgb(colors.secondaryBackground),
+        onBackground = rgb(colors.foreground),
+        onSurface = rgb(colors.foreground),
+        error = rgb(colors.error),
+    ), content = content)
+}
+
+internal fun nishiComposePanel(content: @Composable () -> Unit): ComposePanel {
+    configureComposeRenderer()
+    return ComposePanel().apply { setContent(content) }
 }

@@ -66,6 +66,28 @@ test('deep links, refresh, back, forward and real 404 without JavaScript', async
   }
 });
 
+test('the site renders with its bundled UI and code fonts', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(origin + '/docs/');
+    const fonts = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return {
+        body: getComputedStyle(document.body).fontFamily,
+        code: getComputedStyle(document.querySelector('pre code')).fontFamily,
+        loaded: [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family),
+      };
+    });
+    assert.match(fonts.body, /^"Open Sans Variable"/);
+    assert.match(fonts.code, /^"JetBrains Mono Variable"/);
+    for (const name of ['Open Sans Variable', 'JetBrains Mono Variable']) {
+      assert.ok(fonts.loaded.some((family) => family.replaceAll('"', '') === name), name);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 for (const width of [320, 768, 1440]) {
   test(`responsive layout, keyboard controls and reduced motion at ${width}px`, async () => {
     const context = await browser.newContext({

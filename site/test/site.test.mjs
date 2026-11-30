@@ -148,13 +148,22 @@ test('production output contains only public assets and fits first-load budgets'
   const files = await readdir(output, { recursive: true, withFileTypes: true });
   for (const file of files.filter((entry) => entry.isFile())) {
     const name = file.name;
-    assert.ok(/^(?:(?:index|404)\.html|robots\.txt|sitemap\.xml|(?:apache|lucide|notice)\.txt|[\w.-]+\.(?:png|webp|css))$/.test(name), name);
+    assert.ok(/^(?:(?:index|404)\.html|robots\.txt|sitemap\.xml|(?:apache|lucide|notice|open-sans|jetbrains-mono)\.txt|[\w.-]+\.(?:png|webp|css|woff2))$/.test(name), name);
   }
 
   const html = await readFile(artifact(sitePath('/')), 'utf8');
   const tags = [...elements(parse(html))];
   const css = await Promise.all(tags.filter((tag) => tag.tagName === 'link' && attr(tag, 'rel') === 'stylesheet')
     .map((tag) => readFile(artifact(attr(tag, 'href')))));
+  const styles = css.map((file) => file.toString()).join('\n');
+  for (const [family, filename] of [
+    ['Open Sans Variable', 'open-sans'],
+    ['JetBrains Mono Variable', 'jetbrains-mono'],
+  ]) {
+    assert.ok(styles.includes(family), family);
+    assert.ok(files.some((entry) => entry.isFile() && entry.name.startsWith(filename) &&
+      entry.name.endsWith('.woff2')), filename);
+  }
   const gzip = css.reduce((total, file) => total + gzipSync(file).length, 0);
   const brotli = css.reduce((total, file) => total + brotliCompressSync(file).length, 0);
   assert.equal(tags.filter(({ tagName }) => tagName === 'script').length, 0);

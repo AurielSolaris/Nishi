@@ -10,4 +10,4 @@ The website serves static pages and local assets. It includes no analytics, thir
 
 Nishi reads the files and folders you open and writes files when you save. Draft recovery stores unsaved text in the local journal at `~/.nishi/kotlin-journal/`, which can contain sensitive buffer contents. Treat this folder as you would your source files and use your operating system’s normal controls to protect access to your account and disk.
 
-Language-server detection inspects the local environment and project paths to find a suitable command. The current Kotlin workbench does not connect to a language server. The checked-in Gradle wrapper may download build dependencies when you build or run from source.
+Language-server detection inspects the local environment and project paths to find a suitable command. When you connect a language server, Nishi sends the document text, file URI, and project root to the local process. The server’s own settings and privacy policy determine how it handles that data. The checked-in Gradle wrapper may download build dependencies when you build or run from source.

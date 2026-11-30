@@ -9,9 +9,9 @@
 
 ## The transition to Kotlin
 
-Nishi started as a TypeScript editor built on Bun and Electrobun. Development has moved to **Kotlin/JVM and Swing**. The rewrite keeps Nishi’s original icon, dark workbench, and split-pane editing while rebuilding the editor around separate document, filesystem, and desktop modules. The [v0.3.1 source](https://github.com/AurielSolaris/Nishi/tree/c27f6785973c2a5c3f89e7b268d39f9ae6cabecc) remains available in Git history.
+Nishi started as a TypeScript editor built on Bun and Electrobun. Development has moved to **Kotlin/JVM and Swing**, with Compose for the theme page, file picker, and explorer list. The rewrite keeps Nishi’s original icon, dark workbench, and split-pane editing while rebuilding the editor around separate document, filesystem, and desktop modules. The [v0.3.1 source](https://github.com/AurielSolaris/Nishi/tree/c27f6785973c2a5c3f89e7b268d39f9ae6cabecc) remains available in Git history.
 
-The Kotlin build is in early development. Windows is the tested platform. File watching, idle buffer eviction, language-server connections, extensions, Lua, and the integrated terminal are still ahead.
+The Kotlin build is in early development. Windows is the tested platform. File watching, idle buffer eviction, extensions, Lua, and the integrated terminal are still ahead.
 
 ## What works
 
@@ -19,7 +19,7 @@ The Kotlin build is in early development. Windows is the tested platform. File w
 - **Find and replace** · Search with case matching, whole-word matching, or regular expressions. Replace all matches in one undo step.
 - **Syntax highlighting** · Bundled TextMate grammars cover HTML, CSS, SCSS, JavaScript, TypeScript, JSX, TSX, Java, Kotlin, Groovy, Bash, Batch, Go, JSON, JSONC, Markdown, Python, and Rust. Gradle scripts use Groovy or Kotlin, and `gradlew` uses Bash. Highlighting covers embedded CSS and JavaScript in HTML, TypeScript expressions in TSX, and fenced code blocks in Markdown. [Grammar sources](editor-core/src/main/resources/dev/nishi/editor/grammars/UPSTREAM.md)
 - **Language modes** · Click the language in the bottom-right status bar to open a searchable picker at the top of the window. Select a mode for the current tab or choose **Auto Detect** to use the filename again.
-- **Language-server detection** · The status bar shows whether a matching server command is on `PATH`. Hover for the launcher name and detected project folder. Server connections, completion, diagnostics, and semantic highlighting are planned.
+- **Language servers** · Connect a local server from the workbench menu. Nishi synchronizes the active document, shows diagnostics in both split views, and can request hover documentation or navigate to definitions, declarations, and references. [Configuration and limitations](#language-servers).
 - **Safer saves** · Tabs keep their original workspace when you open another folder. Nishi checks for external changes before replacing a file, and preserves its line-ending style and UTF-8 BOM.
 - **Draft recovery** · Unsaved edits are journaled under `~/.nishi/kotlin-journal/` and reopened as drafts on the next launch. Files with disk conflicts are marked in the tab strip.
 - **Editor controls** · Adjust font size, tab width, wrapping, line numbers, and current-line highlighting from the settings panel. These settings apply to the current session.
@@ -40,7 +40,9 @@ Install a JDK. The build targets Java 17 and has been verified with JDK 25. The 
 ./gradlew :desktop:run
 ```
 
-Use **Open File…** for an individual file or **Open Folder…** to browse a workspace. Saving an untitled buffer opens a file chooser. The split button sits at the right of the tab strip.
+On Linux, the embedded Compose surfaces use Skiko software rendering by default. Set `SKIKO_RENDER_API` to select another renderer.
+
+Use **Open File…** for an individual file or **Open Folder…** to browse a workspace. The themed Compose picker handles opening files and folders and saving to a new file. The Compose explorer lists workspace files, loads folders when expanded, and supports arrow-key navigation. The sidebar narrows at medium window sizes and starts collapsed in compact windows. The split button sits at the right of the tab strip.
 
 | Shortcut on Windows | Action |
 | --- | --- |
@@ -56,10 +58,24 @@ Use **Open File…** for an individual file or **Open Folder…** to browse a wo
 | Module | Responsibility |
 | --- | --- |
 | [`editor-core`](editor-core/) | Document revisions, immutable snapshots, text format, and syntax tokenization |
-| [`workspace-io`](workspace-io/) | File paths, conflict-aware saves, draft persistence, and language-server detection |
+| [`workspace-io`](workspace-io/) | File paths, conflict-aware saves, draft persistence, and the stdio language-server client |
 | [`desktop`](desktop/) | Swing workbench, editor views, commands, and application packaging |
 
 Run `./gradlew check` for the regression suite or `./gradlew :desktop:installDist` to build a local desktop distribution. On Windows, use `.\gradlew.bat` for either command. The installed distribution is under `desktop/build/install/desktop/`.
+
+## Language servers
+
+Open a saved file and choose **Connect or Disconnect Language Server** from the workbench menu (Ctrl+Shift+K on Windows/Linux). The status bar shows connection or launch errors and counts of errors and warnings. Choose **Show Hover Documentation** (Ctrl+Shift+I) with the caret on a symbol. Nishi starts one local server process per connected document, and split views share that connection. The language server is installed separately.
+
+Nishi looks for a matching executable on `PATH` and uses project markers to select its working directory. Override the launcher in `~/.nishi/language-servers.json` or in `.nishi/language-servers.json` under the document’s workspace root. Keys are lowercase language names, and values are arrays containing an absolute executable path followed by individual arguments.
+
+```json
+{
+  "python": ["/opt/python-tools/bin/pyright-langserver", "--stdio"]
+}
+```
+
+Workspace configuration takes precedence and asks for confirmation before launching. Windows configurations can use an absolute native executable, such as `node.exe`, followed by the server script and its arguments. The client supports stdio framing, initialization, full and incremental document synchronization, push diagnostics, hover, local definition and declaration navigation, references, and shutdown. Completion, signature help, workspace edits, symbols, and semantic tokens are planned. The JSON-RPC implementation uses Gson, already used by the editor core. [LSP 3.17 specification](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/)
 
 ## Themes
 

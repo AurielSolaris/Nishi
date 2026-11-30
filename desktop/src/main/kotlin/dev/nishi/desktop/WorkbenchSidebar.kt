@@ -42,6 +42,9 @@ internal class WorkbenchSidebar(
     private val explorerButton = IconButton("folder-tree", "Explorer", 36, size = 18) { toggle("explorer") }
     private val settingsButton = IconButton("settings", "Editor settings", 36, size = 18) { toggle("settings") }
     private var visiblePanel = "explorer"
+    private var workbenchLayout = WorkbenchLayout.WIDE
+    private var regularPanelVisible = true
+    private var compactPanelVisible = false
 
     init {
         val rail = JPanel().apply {
@@ -74,7 +77,7 @@ internal class WorkbenchSidebar(
             }
         }
         explorerBody.add(hint, "hint")
-        explorerBody.add(workbenchScroll(explorer, Night.panel), "tree")
+        explorerBody.add(explorer, "tree")
         val explorerPanel = JPanel(BorderLayout()).apply {
             background = Night.panel
             add(header(rootName, listOf(
@@ -106,12 +109,26 @@ internal class WorkbenchSidebar(
     fun toggleExplorer() = toggle("explorer")
     fun toggleSettings() = toggle("settings")
 
+    fun arrange(layout: WorkbenchLayout) {
+        if (workbenchLayout == layout) return
+        workbenchLayout = layout
+        sidebar.preferredSize = Dimension(layout.sidebarWidth, 0)
+        updatePanel()
+    }
+
     private fun toggle(panel: String) {
-        sidebar.isVisible = !(sidebar.isVisible && panel == visiblePanel)
+        val open = !(sidebar.isVisible && panel == visiblePanel)
+        if (workbenchLayout == WorkbenchLayout.COMPACT) compactPanelVisible = open
+        else regularPanelVisible = open
         visiblePanel = panel
-        cards.show(sidebar, panel)
-        explorerButton.isSelected = sidebar.isVisible && panel == "explorer"
-        settingsButton.isSelected = sidebar.isVisible && panel == "settings"
+        updatePanel()
+    }
+
+    private fun updatePanel() {
+        sidebar.isVisible = if (workbenchLayout == WorkbenchLayout.COMPACT) compactPanelVisible else regularPanelVisible
+        cards.show(sidebar, visiblePanel)
+        explorerButton.isSelected = sidebar.isVisible && visiblePanel == "explorer"
+        settingsButton.isSelected = sidebar.isVisible && visiblePanel == "settings"
         revalidate()
         repaint()
     }

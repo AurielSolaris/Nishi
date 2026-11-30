@@ -1,17 +1,17 @@
 # Nishi website
 
-The marketing and documentation workbench uses Astro, TypeScript and SCSS. Run the following commands from `site/` with Node.js 22.23.4 or later in the 22.x line, or Node.js 24 or later. Keep this directory in the Nishi checkout so the build can use the original desktop icon, Lucide icons, notices, and workbench screenshot.
+The marketing and documentation workbench uses Astro, TypeScript and SCSS. Run the following commands from `site/` with Bun 1.4 or later. Keep this directory in the Nishi checkout so the build can use the original desktop icon, Lucide icons, notices, and workbench screenshot.
 
 ```sh
-npm ci
-npm run dev
-npm run check
-npm run build
-npm test
-npm run test:browser
+bun install --frozen-lockfile
+bun run dev
+bun run check
+bun run build
+bun run test
+bun run test:browser
 ```
 
-`npm run check` runs Astro diagnostics and TypeScript checks. The output checks read `dist/` and verify registry integrity, generated Markdown, links and assets, safe highlighting, metadata and the compressed CSS and JavaScript budgets. The browser checks use Microsoft Edge by default. Set `BROWSER_EXECUTABLE` to the path of another Chromium executable when needed. Set `SITE_TEST_SCREENSHOTS=1` to save desktop, tablet and phone screenshots under `.test-output/`. Use `npm run preview` to preview the built site manually.
+`bun run check` runs Astro diagnostics and TypeScript checks. Open Sans and JetBrains Mono are bundled through Fontsource and served from the same origin. The output checks read `dist/` and verify registry integrity, generated Markdown, links and assets, safe highlighting, metadata and the compressed CSS and JavaScript budgets. The browser checks use Microsoft Edge by default. Set `BROWSER_EXECUTABLE` to the path of another Chromium executable when needed. Set `SITE_TEST_SCREENSHOTS=1` to save desktop, tablet and phone screenshots under `.test-output/`. Use `bun run preview` to preview the built site manually.
 
 ## Update content
 
@@ -23,6 +23,6 @@ npm run test:browser
 
 ## Build for a host
 
-`npm run build` generates `dist/`. Set the build environment variable `SITE_URL` to the public HTTP(S) origin to enable canonical URLs and the sitemap. Set `SITE_BASE` to a URL prefix such as `/nishi/` when mounting the site below the host root. Place the output at that prefix. Serve directory indexes and configure the host to return `404.html` with HTTP 404 for missing routes. On a shared host, its root `robots.txt` should point at the site’s sitemap.
+`bun run build` generates `dist/`. Set the build environment variable `SITE_URL` to the public HTTP(S) origin to enable canonical URLs and the sitemap. Set `SITE_BASE` to a URL prefix such as `/nishi/` when mounting the site below the host root. Place the output at that prefix. Serve directory indexes and configure the host to return `404.html` with HTTP 404 for missing routes. On a shared host, its root `robots.txt` should point at the site’s sitemap.
 
-The Vercel production origin is `https://nishi-kt.vercel.app`. Use that origin as `SITE_URL` and leave `SITE_BASE` at its root default. Link this directory once with `vercel link --project nishi-kt`. Run `npm run build`, then `npm run package:vercel` and `vercel deploy --prebuilt --prod`. The package includes the static build with explicit directory routes and a 404 fallback. Set `SITE_PREVIEW_ORIGIN` to the deployed origin to run the same browser checks against production.
+The Vercel production origin is `https://nishi-kt.vercel.app`. Use that origin as `SITE_URL` and leave `SITE_BASE` at its root default. Link this directory once with `bunx vercel link --project nishi-kt`. Run `bun run build`, then `bun run package:vercel` and `bunx vercel deploy --prebuilt --prod`. The package includes the static build with explicit directory routes and a 404 fallback. Set `SITE_PREVIEW_ORIGIN` to the deployed origin to run the same browser checks against production.

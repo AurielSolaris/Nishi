@@ -55,6 +55,9 @@ internal class EditorTab(
     private var secondary: EditorSurface? = null
     var activeArea: JTextArea = primary
         private set
+    var diagnostics: List<dev.nishi.workspace.LspDiagnostic> = emptyList()
+        private set
+    private val diagnosticTags = mutableMapOf<JTextArea, List<Any>>()
     var hasDiskConflict = false
 
     val nameForTab: String get() = binding?.file?.name ?: untitledName
@@ -87,6 +90,7 @@ internal class EditorTab(
             val area = makeArea()
             area.caretPosition = primary.caretPosition
             secondary = area
+            paintDiagnostics(area)
             val split = JSplitPane(JSplitPane.HORIZONTAL_SPLIT, primary.scroll, area.scroll).apply {
                 resizeWeight = 0.5
                 isContinuousLayout = true
@@ -111,6 +115,7 @@ internal class EditorTab(
             if (width > 0) split.dividerLocation = (width - split.dividerSize) / 2
             activeArea = area
         } else {
+            diagnosticTags.remove(other)?.forEach(other.highlighter::removeHighlight)
             other.detach()
             secondary = null
             add(primary.scroll, BorderLayout.CENTER)
@@ -119,6 +124,34 @@ internal class EditorTab(
         revalidate()
         repaint()
         activeArea.requestFocusInWindow()
+    }
+
+    fun showDiagnostics(entries: List<dev.nishi.workspace.LspDiagnostic>) {
+        diagnostics = entries
+        paintDiagnostics(primary)
+        secondary?.let(::paintDiagnostics)
+    }
+
+    private fun paintDiagnostics(area: JTextArea) {
+        diagnosticTags.remove(area)?.forEach(area.highlighter::removeHighlight)
+        val entries = diagnostics.filter { it.severity in 1..2 }
+        area.toolTipText = entries.firstOrNull()?.message
+        if (entries.isEmpty()) return
+        fun offset(position: dev.nishi.workspace.LspPosition): Int? {
+            if (position.line !in 0 until area.lineCount || position.character < 0) return null
+            val start = area.getLineStartOffset(position.line)
+            val end = area.getLineEndOffset(position.line) - if (position.line < area.lineCount - 1) 1 else 0
+            return start + position.character.coerceAtMost(end - start)
+        }
+        diagnosticTags[area] = entries.mapNotNull { entry ->
+            val start = offset(entry.start) ?: return@mapNotNull null
+            val end = offset(entry.end) ?: return@mapNotNull null
+            if (end < start || start == area.document.length) return@mapNotNull null
+            val color = if (entry.severity == 1) Night.danger else Night.star
+            val tint = java.awt.Color(color.red, color.green, color.blue, 80)
+            area.highlighter.addHighlight(start, maxOf(start + 1, end),
+                javax.swing.text.DefaultHighlighter.DefaultHighlightPainter(tint))
+        }
     }
 
     fun undo() {
@@ -133,6 +166,7 @@ internal class EditorTab(
         appearance = settings
         primary.applyAppearance(settings)
         secondary?.applyAppearance(settings)
+        showDiagnostics(diagnostics)
     }
 
     fun replaceRange(start: Int, end: Int, value: String) {

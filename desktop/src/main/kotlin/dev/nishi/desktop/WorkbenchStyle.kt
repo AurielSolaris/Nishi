@@ -30,6 +30,7 @@ import javax.swing.plaf.basic.BasicScrollBarUI
 
 internal object Night {
     private var theme = DefaultThemes.dark
+    val currentTheme: NishiTheme get() = theme
 
     private fun token(resolve: (NishiTheme) -> Int): Color = object : Color(resolve(theme)), UIResource {
         override fun getRGB(): Int = resolve(theme) or (0xFF shl 24)

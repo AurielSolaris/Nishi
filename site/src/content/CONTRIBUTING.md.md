@@ -7,7 +7,7 @@ Open a [GitHub issue](https://github.com/AurielSolaris/Nishi/issues) with steps 
 | Module | Responsibility |
 | --- | --- |
 | `editor-core` | Document revisions, snapshots, text format, and syntax tokenization |
-| `workspace-io` | File paths, conflict-aware saves, drafts, and language-server detection |
+| `workspace-io` | File paths, conflict-aware saves, drafts, and the stdio language-server client |
 | `desktop` | Swing workbench, editing commands, and application packaging |
 | `site` | Static marketing and documentation website |
 

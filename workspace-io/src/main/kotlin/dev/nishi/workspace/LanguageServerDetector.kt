@@ -13,7 +13,22 @@ data class ServerDetection(
     val command: String,
     val executable: Path?,
     val projectRoot: Path,
-)
+) {
+    fun launchCommand(): List<String>? {
+        val launcher = executable ?: return null
+        val program = launcher.fileName.toString().substringBeforeLast('.').lowercase(Locale.ROOT)
+        val arguments = when (program) {
+            "bash-language-server" -> listOf("start")
+            "kotlin-lsp", "typescript-language-server", "pyright-langserver",
+            "vscode-css-language-server", "vscode-html-language-server", "vscode-json-language-server" -> listOf("--stdio")
+            else -> emptyList()
+        }
+        // Windows batch shims require a shell. Use a native launcher instead.
+        requireNativeServerLauncher(launcher)
+        return listOf(launcher.toString()) + arguments
+    }
+
+}
 
 /** Inspects project markers and PATH. Launching or validating a server is a separate operation. */
 class LanguageServerDetector(

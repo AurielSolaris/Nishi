@@ -1,133 +1,220 @@
 package dev.nishi.desktop
 
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.material.Icon
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import dev.nishi.editor.NishiTheme
 import dev.nishi.workspace.DirectoryEntry
 import dev.nishi.workspace.Workspace
 import dev.nishi.workspace.WorkspaceFile
-import java.awt.Graphics
-import java.awt.event.MouseAdapter
-import java.awt.event.MouseEvent
-import javax.swing.AbstractAction
-import javax.swing.JTree
-import javax.swing.KeyStroke
-import javax.swing.SwingUtilities
-import javax.swing.event.TreeExpansionEvent
-import javax.swing.event.TreeWillExpandListener
-import javax.swing.tree.DefaultMutableTreeNode
-import javax.swing.tree.DefaultTreeModel
-import javax.swing.tree.DefaultTreeCellRenderer
-import javax.swing.tree.ExpandVetoException
-import javax.swing.tree.TreePath
-import javax.swing.plaf.basic.BasicTreeUI
+import java.awt.BorderLayout
+import java.util.concurrent.ExecutionException
+import javax.swing.JPanel
+import javax.swing.SwingWorker
 
 internal class WorkspaceExplorer(
     private val openFile: (Workspace, WorkspaceFile) -> Unit,
     private val reportError: (Exception) -> Unit,
-) : JTree(DefaultMutableTreeNode("Open a folder")) {
+) : JPanel(BorderLayout()) {
+    private data class RowEntry(val entry: DirectoryEntry, val depth: Int)
+
     private var workspace: Workspace? = null
+    private var generation = 0
+    private var children by mutableStateOf<Map<WorkspaceFile?, List<DirectoryEntry>>>(emptyMap())
+    private var expanded by mutableStateOf<Set<WorkspaceFile>>(emptySet())
+    private var pending by mutableStateOf<Set<WorkspaceFile>>(emptySet())
+    private var selection by mutableStateOf<WorkspaceFile?>(null)
+    private var theme by mutableStateOf(Night.currentTheme)
+
+    val rootEntries: List<DirectoryEntry> get() = children[null].orEmpty()
 
     init {
         name = "workspace-explorer"
-        font = Night.ui(13)
-        background = Night.panel
-        foreground = Night.text
-        setRowHeight(23)
-        border = javax.swing.BorderFactory.createEmptyBorder(4, 4, 0, 0)
-        isRootVisible = false
-        showsRootHandles = true
-        toggleClickCount = 0
-        val treeUi = object : BasicTreeUI() {
-            override fun paintHorizontalLine(g: Graphics, c: javax.swing.JComponent, y: Int, left: Int, right: Int) = Unit
-            override fun paintVerticalLine(g: Graphics, c: javax.swing.JComponent, x: Int, top: Int, bottom: Int) = Unit
-        }
-        setUI(treeUi)
-        treeUi.setExpandedIcon(WorkbenchIcons.glyph("chevron-down", 12))
-        treeUi.setCollapsedIcon(WorkbenchIcons.glyph("chevron-right", 12))
-        treeUi.setLeftChildIndent(5)
-        treeUi.setRightChildIndent(12)
-        setCellRenderer(object : DefaultTreeCellRenderer() {
-            override fun getTreeCellRendererComponent(
-                tree: JTree, value: Any?, selected: Boolean, expanded: Boolean, leaf: Boolean, row: Int, hasFocus: Boolean,
-            ): java.awt.Component {
-                super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus)
-                val entry = (value as? DefaultMutableTreeNode)?.userObject as? DirectoryEntry
-                val glyph = when {
-                    entry?.isDirectory == true -> if (expanded) "folder-open" else "folder"
-                    entry != null -> WorkbenchIcons.file(entry.file.name)
-                    else -> "folder"
-                }
-                icon = WorkbenchIcons.glyph(glyph, 15, if (entry?.isDirectory == true) Night.accent else Night.muted)
-                foreground = if (selected || entry?.isDirectory == true) Night.bright else Night.text
-                return this
-            }
-        }.apply {
-            backgroundSelectionColor = Night.hover
-            backgroundNonSelectionColor = Night.panel
-            borderSelectionColor = Night.focus
-            iconTextGap = 5
-        })
-        addTreeWillExpandListener(object : TreeWillExpandListener {
-            override fun treeWillCollapse(event: TreeExpansionEvent) = Unit
+        add(nishiComposePanel {
+            NishiComposeTheme(theme) { ExplorerContent() }
+        }, BorderLayout.CENTER)
+    }
 
-            override fun treeWillExpand(event: TreeExpansionEvent) {
-                val node = event.path.lastPathComponent as DefaultMutableTreeNode
-                val entry = node.userObject as? DirectoryEntry ?: return
-                if (node.childCount == 1 && (node.getChildAt(0) as DefaultMutableTreeNode).userObject == null) {
-                    try {
-                        val mounted = workspace ?: return
-                        load(node, mounted.list(entry.file))
-                    } catch (error: Exception) {
-                        reportError(error)
-                        throw ExpandVetoException(event)
-                    }
-                }
-            }
-        })
-        addMouseListener(object : MouseAdapter() {
-            override fun mouseClicked(event: MouseEvent) {
-                if (!SwingUtilities.isLeftMouseButton(event) || event.clickCount != 1) return
-                val path = getPathForLocation(event.x, event.y) ?: return
-                val node = path.lastPathComponent as DefaultMutableTreeNode
-                val entry = node.userObject as? DirectoryEntry ?: return
-                if (!entry.isDirectory) open(node)
-                else if (isExpanded(path)) collapsePath(path)
-                else expandPath(path)
-            }
-        })
-        inputMap.put(KeyStroke.getKeyStroke("ENTER"), "open-file")
-        actionMap.put("open-file", object : AbstractAction() {
-            override fun actionPerformed(event: java.awt.event.ActionEvent) = open(lastSelectedPathComponent as? DefaultMutableTreeNode)
-        })
+    fun updateTheme(theme: NishiTheme) {
+        this.theme = theme
     }
 
     fun mount(workspace: Workspace) {
         val entries = workspace.list()
-        val root = DefaultMutableTreeNode(workspace.name)
+        generation++
         this.workspace = workspace
-        model = DefaultTreeModel(root)
-        load(root, entries)
-        expandPath(TreePath(root.path))
+        children = mapOf(null to entries)
+        expanded = emptySet()
+        pending = emptySet()
+        selection = null
     }
 
-    override fun convertValueToText(
-        value: Any?, selected: Boolean, expanded: Boolean, leaf: Boolean, row: Int, hasFocus: Boolean,
-    ): String {
-        val entry = (value as? DefaultMutableTreeNode)?.userObject as? DirectoryEntry
-        return entry?.file?.name ?: super.convertValueToText(value, selected, expanded, leaf, row, hasFocus)
+    fun activate(entry: DirectoryEntry) {
+        val mounted = workspace?.takeIf { it.root == entry.file.root } ?: return
+        selection = entry.file
+        if (entry.isDirectory) {
+            if (entry.file in expanded) expanded -= entry.file
+            else expand(mounted, entry.file)
+        } else openFile(mounted, entry.file)
     }
 
-    private fun open(node: DefaultMutableTreeNode?) {
-        val entry = node?.userObject as? DirectoryEntry ?: return
-        val mounted = workspace ?: return
-        if (!entry.isDirectory) openFile(mounted, entry.file)
+    private fun expand(mounted: Workspace, directory: WorkspaceFile) {
+        expanded += directory
+        if (directory in children || directory in pending) return
+        val requestedGeneration = generation
+        pending += directory
+        object : SwingWorker<List<DirectoryEntry>, Unit>() {
+            override fun doInBackground() = mounted.list(directory)
+
+            override fun done() {
+                if (requestedGeneration != generation) return
+                pending -= directory
+                try {
+                    children += directory to get()
+                } catch (failure: ExecutionException) {
+                    expanded -= directory
+                    reportError(failure.cause as? Exception ?: failure)
+                }
+            }
+        }.execute()
     }
 
-    private fun load(node: DefaultMutableTreeNode, entries: List<DirectoryEntry>) {
-        node.removeAllChildren()
-        for (entry in entries) {
-            node.add(DefaultMutableTreeNode(entry, entry.isDirectory).apply {
-                if (entry.isDirectory) add(DefaultMutableTreeNode())
-            })
+    private fun rows(): List<RowEntry> = buildList {
+        fun append(parent: WorkspaceFile?, depth: Int) {
+            for (entry in children[parent].orEmpty()) {
+                add(RowEntry(entry, depth))
+                if (entry.file in expanded) append(entry.file, depth + 1)
+            }
         }
-        (model as DefaultTreeModel).nodeStructureChanged(node)
+        append(null, 0)
     }
+
+    private fun move(rows: List<RowEntry>, key: Key): Boolean {
+        if (rows.isEmpty()) return false
+        val index = rows.indexOfFirst { it.entry.file == selection }
+        val current = rows.getOrNull(index)
+        when (key) {
+            Key.DirectionUp -> selection = rows[(index - 1).coerceAtLeast(0)].entry.file
+            Key.DirectionDown -> selection = rows[(index + 1).coerceAtMost(rows.lastIndex)].entry.file
+            Key.MoveHome -> selection = rows.first().entry.file
+            Key.MoveEnd -> selection = rows.last().entry.file
+            Key.DirectionLeft -> if (current != null) {
+                if (current.entry.file in expanded) expanded -= current.entry.file
+                else (index - 1 downTo 0).firstOrNull { rows[it].depth < current.depth }
+                    ?.let { selection = rows[it].entry.file }
+            }
+            Key.DirectionRight -> if (current?.entry?.isDirectory == true) {
+                val folder = current.entry.file
+                if (folder !in expanded) workspace?.let { expand(it, folder) }
+                else children[folder]?.firstOrNull()?.let { selection = it.file }
+            }
+            Key.Enter, Key.Spacebar -> current?.let { activate(it.entry) }
+            else -> return false
+        }
+        return true
+    }
+
+    @Composable
+    private fun ExplorerContent() {
+        val rows = remember(children, expanded) { rows() }
+        val listState = rememberLazyListState()
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(selection, rows) {
+            val index = rows.indexOfFirst { it.entry.file == selection }
+            if (index >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == index }) {
+                listState.scrollToItem(index)
+            }
+        }
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colors.surface)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(end = 9.dp).focusRequester(focus)
+                    .onPreviewKeyEvent { it.type == KeyEventType.KeyDown && move(rows, it.key) }
+                    .focusable(),
+                state = listState,
+            ) {
+                if (rows.isEmpty()) item { Text("No files to show", Modifier.padding(10.dp)) }
+                items(rows, key = { it.entry.file.relativePath }) { row ->
+                    val entry = row.entry
+                    val isSelected = entry.file == selection
+                    val isExpanded = entry.file in expanded
+                    Row(
+                        Modifier.fillMaxWidth().height(25.dp)
+                            .background(if (isSelected) Color(theme.colors.selection or (0xFF shl 24))
+                                else MaterialTheme.colors.surface)
+                            .semantics { selected = isSelected }
+                            .clickable {
+                                focus.requestFocus()
+                                activate(entry)
+                            }.padding(start = (6 + minOf(row.depth, 6) * 13).dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (entry.isDirectory) {
+                            ExplorerIcon(if (isExpanded) "chevron-down" else "chevron-right", 11)
+                            ExplorerIcon(if (isExpanded) "folder-open" else "folder", 15, MaterialTheme.colors.primary)
+                        } else {
+                            Spacer(Modifier.size(11.dp))
+                            ExplorerIcon(WorkbenchIcons.file(entry.file.name), 15)
+                        }
+                        Text(
+                            entry.file.name + if (entry.file in pending) "…" else "",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.body2,
+                        )
+                    }
+                }
+            }
+            VerticalScrollbar(
+                rememberScrollbarAdapter(listState),
+                Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+            )
+        }
+    }
+}
+
+@Suppress("DEPRECATION")
+@Composable
+private fun ExplorerIcon(name: String, size: Int, tint: Color = MaterialTheme.colors.onSurface) {
+    Icon(painterResource("dev/nishi/desktop/icons/$name.svg"), contentDescription = null,
+        modifier = Modifier.size(size.dp), tint = tint)
 }
