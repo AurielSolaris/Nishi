@@ -3,6 +3,9 @@ package dev.nishi.desktop
 import com.github.weisj.jsvg.SVGDocument
 import com.github.weisj.jsvg.parser.SVGLoader
 import com.github.weisj.jsvg.view.ViewBox
+import dev.nishi.editor.DefaultThemes
+import dev.nishi.editor.NishiTheme
+import dev.nishi.editor.SyntaxKind
 import java.awt.Color
 import java.awt.Component
 import java.awt.Cursor
@@ -21,25 +24,31 @@ import javax.swing.JLabel
 import javax.swing.JScrollPane
 import javax.swing.UIManager
 import javax.swing.border.EmptyBorder
-import javax.swing.plaf.ColorUIResource
+import javax.swing.plaf.UIResource
 import javax.swing.plaf.FontUIResource
 import javax.swing.plaf.basic.BasicScrollBarUI
 
 internal object Night {
-    val editor = Color(0x0F1420)
-    val panel = Color(0x161C2B)
-    val chrome = Color(0x0B0F19)
-    val border = Color(0x242D42)
-    val text = Color(0xC7D1E4)
-    val muted = Color(0x7A879F)
-    val bright = Color(0xEAF0FB)
-    val accent = Color(0x4C8DFF)
-    val hover = Color(0x1E2C49)
-    val currentLine = Color(0x131C30)
-    val selection = Color(0x23416A)
-    val star = Color(0xFFC93A)
-    val success = Color(0x3FB950)
-    val danger = Color(0xFF5F57)
+    private var theme = DefaultThemes.dark
+
+    private fun token(resolve: (NishiTheme) -> Int): Color = object : Color(resolve(theme)), UIResource {
+        override fun getRGB(): Int = resolve(theme) or (0xFF shl 24)
+    }
+    val editor = token { it.colors.primaryBackground }
+    val panel = token { it.colors.secondaryBackground }
+    val chrome = token { it.components.chrome }
+    val border = token { it.colors.border }
+    val text = token { it.colors.foreground }
+    val muted = token { it.colors.muted }
+    val bright = token { it.colors.foregroundSecondary }
+    val accent = token { it.colors.primary }
+    val focus = token { it.colors.focus }
+    val hover = token { it.colors.hover }
+    val currentLine = token { it.components.currentLine }
+    val selection = token { it.colors.selection }
+    val star = token { it.colors.warn }
+    val success = token { it.colors.pass }
+    val danger = token { it.colors.error }
 
     const val titleHeight = 36
     const val tabHeight = 36
@@ -48,14 +57,46 @@ internal object Night {
     const val sidebarWidth = 248
 
     private val fonts by lazy { GraphicsEnvironment.getLocalGraphicsEnvironment().availableFontFamilyNames.toSet() }
-    private val uiFamily by lazy { if ("Segoe UI" in fonts) "Segoe UI" else Font.SANS_SERIF }
-    private val monoFamily by lazy {
+    private fun family(requested: String, fallback: String): String =
+        if (requested in fonts || requested in setOf("Dialog", "Serif", "SansSerif", "Monospaced")) requested
+        else fallback
+
+    private val uiFamily: String get() = if (theme.typography.ui == "SansSerif" && "Segoe UI" in fonts)
+        "Segoe UI" else family(theme.typography.ui, Font.SANS_SERIF)
+
+    private val monoFamily: String get() = if (theme.typography.mono == "Monospaced")
         listOf("Cascadia Code", "JetBrains Mono", "Consolas").firstOrNull { it in fonts } ?: Font.MONOSPACED
+    else family(theme.typography.mono, Font.MONOSPACED)
+
+    private class ThemeFont(family: String, style: Int, size: Int, val mono: Boolean) : Font(family, style, size)
+
+    fun ui(size: Int = 13, bold: Boolean = false): Font =
+        ThemeFont(uiFamily, if (bold) Font.BOLD else Font.PLAIN, size, mono = false)
+
+    fun mono(size: Int = 13): Font = ThemeFont(monoFamily, Font.PLAIN, size, mono = true)
+    fun syntax(kind: SyntaxKind): Color = Color(theme.syntax.getValue(kind))
+
+    fun apply(theme: NishiTheme, root: Component? = null) {
+        this.theme = theme
+        install()
+        if (root != null) {
+            refreshFonts(root)
+            root.invalidate()
+            if (root is java.awt.Container) root.validate()
+            root.repaint()
+        }
     }
-    fun ui(size: Int = 13, bold: Boolean = false) = Font(uiFamily, if (bold) Font.BOLD else Font.PLAIN, size)
-    fun mono(size: Int = 13) = Font(monoFamily, Font.PLAIN, size)
+
+    private fun refreshFonts(component: Component) {
+        val font = component.font as? ThemeFont
+        if (font != null) {
+            component.font = if (font.mono) mono(font.size) else ui(font.size, font.isBold)
+        }
+        if (component is java.awt.Container) component.components.forEach(::refreshFonts)
+    }
+
     fun readableFont(text: String, size: Int): Font? =
-        sequenceOf(uiFamily, "Nirmala UI", Font.SANS_SERIF).plus(fonts.asSequence())
+        sequenceOf(uiFamily, theme.typography.emoji, "Nirmala UI", Font.SANS_SERIF).plus(fonts.asSequence())
             .map { Font(it, Font.PLAIN, size) }
             .firstOrNull { it.canDisplayUpTo(text) == -1 }
 
@@ -76,7 +117,7 @@ internal object Night {
             "List.background" to panel, "List.foreground" to text,
             "List.selectionBackground" to selection, "List.selectionForeground" to bright,
         )
-        colorKeys.forEach { (key, color) -> UIManager.put(key, ColorUIResource(color)) }
+        colorKeys.forEach { (key, color) -> UIManager.put(key, color) }
         listOf("Label", "Button", "CheckBox", "TextField", "Tree", "MenuItem", "ToolTip").forEach {
             UIManager.put("$it.font", FontUIResource(ui()))
         }

@@ -51,7 +51,7 @@ internal class LanguagePicker(
         foreground = Night.bright
         caretColor = Night.bright
         border = BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Night.accent),
+            BorderFactory.createLineBorder(Night.focus),
             BorderFactory.createEmptyBorder(4, 8, 4, 8),
         )
         getAccessibleContext().accessibleName = "Search supported languages"

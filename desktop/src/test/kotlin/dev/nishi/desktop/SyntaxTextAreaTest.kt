@@ -36,7 +36,7 @@ class SyntaxTextAreaTest {
         } finally {
             graphics.dispose()
         }
-        val expected = syntaxColors.getValue(kind).rgb
+        val expected = Night.syntax(kind).rgb
         return (0 until image.height).any { y -> (0 until image.width).any { x -> image.getRGB(x, y) == expected } }
     }
 }

@@ -222,7 +222,7 @@ internal class FindBar(private val activeTab: () -> EditorTab?) : JPanel() {
 
         private fun updateBorder() {
             setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(if (hasFocus()) Night.accent else Night.border),
+                BorderFactory.createLineBorder(if (hasFocus()) Night.focus else Night.border),
                 BorderFactory.createEmptyBorder(0, 8, 0, 8),
             ))
         }

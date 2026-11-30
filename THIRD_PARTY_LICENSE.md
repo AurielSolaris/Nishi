@@ -7,6 +7,8 @@ This inventory covers the Kotlin desktop distribution and checked-in build tooli
 | Component | Version | License | Upstream |
 | --- | --- | --- | --- |
 | Lucide static icons | 1.34.0 | ISC, with MIT attribution for Feather portions | [Lucide](https://github.com/lucide-icons/lucide) |
+| Compose Multiplatform | 1.9.3 | Apache-2.0 | [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) |
+| Skiko | Via Compose Desktop | Apache-2.0 | [Skiko](https://github.com/JetBrains/skiko) |
 | JSVG | 2.2.0 | MIT | [JSVG](https://github.com/weisj/jsvg) |
 | Kotlin standard library | 2.4.21 | Apache-2.0 | [Kotlin](https://github.com/JetBrains/kotlin) |
 | JetBrains Java Annotations | 13.0 | Apache-2.0 | [JetBrains Java Annotations](https://github.com/JetBrains/java-annotations) |

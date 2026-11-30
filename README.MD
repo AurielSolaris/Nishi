@@ -61,6 +61,33 @@ Use **Open File…** for an individual file or **Open Folder…** to browse a wo
 
 Run `./gradlew check` for the regression suite or `./gradlew :desktop:installDist` to build a local desktop distribution. On Windows, use `.\gradlew.bat` for either command. The installed distribution is under `desktop/build/install/desktop/`.
 
+## Themes
+
+Open **Color Theme…** from the workbench menu or press **Ctrl+Shift+T** (**Cmd+Shift+T** on macOS). The Compose theme page lists available themes. Night is the built-in default. Selection applies to the open workbench and is saved in `~/.nishi/theme`.
+
+Put UTF-8 `.properties` files in `~/.nishi/themes/` before starting Nishi. Each file needs a unique lowercase `id` and a display `name`. Omitted tokens inherit Night. Color values use `#RRGGBB`.
+
+```properties
+id=violet
+name=Violet
+primary=#B39DFF
+focus=#B39DFF
+font-mono=JetBrains Mono
+syntax.keyword=#E0BEFF
+```
+
+| Tokens | Purpose |
+| --- | --- |
+| `primary`, `secondary` | Accents |
+| `primary-bg`, `secondary-bg`, `chrome` | Editor, panel, and window chrome surfaces |
+| `foreground`, `foreground-secondary`, `muted`, `border` | Text emphasis and separation |
+| `warn`, `error`, `pass` | Semantic statuses |
+| `selection`, `focus`, `hover`, `active`, `current-line` | Interaction and editor states |
+| `font-ui`, `font-serif`, `font-mono`, `font-emoji` | Font families |
+| `syntax.<kind>` | Editor syntax colors, keyed by lowercase `SyntaxKind` |
+
+`editor-core` owns the typed tokens and theme registry. `workspace-io` translates theme files and persists selection. The desktop applies the registry's theme in Swing and observes it in the Compose page. The desktop adds Compose Multiplatform and its Kotlin compiler plugin. Compose Desktop uses Skiko for rendering.
+
 ## License
 
 Nishi uses the same component-based licensing as the TypeScript release. The core application and build infrastructure are [Apache-2.0](LICENSE). Nishi-maintained extensions, themes, documentation examples, templates, and sample projects are [MIT](LICENSE-MIT). Third-party dependencies and assets retain their upstream licenses. [Project notice](NOTICE.md) · [Third-party licenses](THIRD_PARTY_LICENSE.md)

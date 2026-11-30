@@ -62,7 +62,7 @@ internal class WorkspaceExplorer(
         }.apply {
             backgroundSelectionColor = Night.hover
             backgroundNonSelectionColor = Night.panel
-            borderSelectionColor = Night.accent
+            borderSelectionColor = Night.focus
             iconTextGap = 5
         })
         addTreeWillExpandListener(object : TreeWillExpandListener {

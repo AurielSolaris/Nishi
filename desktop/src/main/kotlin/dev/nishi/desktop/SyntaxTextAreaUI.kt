@@ -50,26 +50,6 @@ internal class SyntaxHighlighting(private val document: Document, initialLanguag
     }
 }
 
-internal val syntaxColors = mapOf(
-    SyntaxKind.KEYWORD to Color(0xCDB5FF),
-    SyntaxKind.STRING to Color(0xA7DBA0),
-    SyntaxKind.NUMBER to Color(0xF4BE89),
-    SyntaxKind.COMMENT to Color(0x95A6BE),
-    SyntaxKind.TYPE to Color(0x8CDFF0),
-    SyntaxKind.PROPERTY to Color(0xF3D490),
-    SyntaxKind.HEADING to Color(0x9DC8FF),
-    SyntaxKind.TAG to Color(0xFFAEBB),
-    SyntaxKind.FUNCTION to Color(0xA9BEFF),
-    SyntaxKind.VARIABLE to Color(0xB6D8F4),
-    SyntaxKind.PARAMETER to Color(0xF3B8D0),
-    SyntaxKind.CONSTANT to Color(0xF1C79F),
-    SyntaxKind.OPERATOR to Color(0x99C5E9),
-    SyntaxKind.PUNCTUATION to Color(0x9FAFC4),
-    SyntaxKind.ESCAPE to Color(0xF1CF82),
-    SyntaxKind.MARKUP to Color(0xBDD5F9),
-    SyntaxKind.INVALID to Color(0xFFA3A3),
-)
-
 internal class SyntaxTextAreaUI(private val highlighting: SyntaxHighlighting) : BasicTextAreaUI() {
     override fun create(element: Element): View {
         // Keep Swing's bidi layout and input behavior where it requires its own views.
@@ -129,7 +109,7 @@ private fun drawSyntax(
             val from = lineStart + token.start
             if (from >= limit) break
             draw(from, foreground)
-            draw(minOf(lineStart + token.end, limit), syntaxColors.getValue(token.kind))
+            draw(minOf(lineStart + token.end, limit), Night.syntax(token.kind))
         }
     }
     draw(limit, foreground)

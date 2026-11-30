@@ -22,6 +22,23 @@ fun main() {
 
 Nishi journals unsaved edits locally and reopens them as drafts on the next launch. A tab may show a disk conflict if its original file changed externally. Review the disk file and the recovered draft before deciding what to save.
 
+## Color themes
+
+Open **Color Theme…** from the workbench menu to switch themes. **Night** is the built-in default. Nishi applies your selection to the open workbench and remembers it across launches.
+
+To add a custom theme, place a UTF-8 `.properties` file in `~/.nishi/themes/` and restart Nishi. Give the file a unique lowercase `id` and a display `name`. Omitted tokens inherit Night. Colors use `#RRGGBB`.
+
+```properties
+id=violet
+name=Violet
+primary=#B39DFF
+focus=#B39DFF
+font-mono=JetBrains Mono
+syntax.keyword=#E0BEFF
+```
+
+[See all supported theme tokens](https://github.com/AurielSolaris/Nishi#themes).
+
 ## Windows shortcuts
 
 | Shortcut | Action |
@@ -29,6 +46,7 @@ Nishi journals unsaved edits locally and reopens them as drafts on the next laun
 | `Ctrl+O` / `Ctrl+Shift+O` | Open file / open folder |
 | `Ctrl+N` / `Ctrl+S` | New buffer / save |
 | `Ctrl+F` / `Ctrl+H` | Find / replace |
+| `Ctrl+Shift+T` | Open the theme page |
 | `Ctrl+Shift+L` | Select language mode |
 | `Ctrl+\` | Toggle split view |
 | `Ctrl+B` / `Ctrl+,` | Toggle explorer / editor settings |

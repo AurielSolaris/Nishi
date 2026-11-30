@@ -9,6 +9,8 @@ These capabilities are available in the Kotlin/JVM workbench. Windows is the tes
 - **Find and replace.** Enable case matching, whole-word matching, or regular expressions. Replace All can be undone in a single step.
 - **Editor controls.** Set font size, tab width, line wrapping, line numbers, and current-line highlighting for the current session.
 
+- **Color themes.** Switch themes in the Compose theme page. Night is built in, custom themes can override colors and fonts, and Nishi saves your selection. [Theme setup](/docs/#color-themes)
+
 ## Highlighting and language modes
 
 Bundled TextMate grammars cover HTML, CSS, SCSS, JavaScript, TypeScript, JSX, TSX, Java, Kotlin, Groovy, Bash, Batch, Go, JSON, JSONC, Markdown, Python, and Rust. Nishi also highlights embedded CSS and JavaScript in HTML and supported fenced blocks in Markdown.

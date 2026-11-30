@@ -32,6 +32,7 @@ import javax.swing.Timer
 internal class NishiWindow(
     private val journal: DraftJournal,
     private val filePicker: FilePicker = desktopFilePicker,
+    private val openThemes: ((JFrame) -> Unit)? = null,
 ) : JFrame("Nishi") {
     private val tabs: EditorTabs = EditorTabs(::updateActiveTab, ::closeTab)
     private val status = Night.label("Ready", 11)
@@ -371,6 +372,9 @@ internal class NishiWindow(
         menu.addSeparator()
         item("Split Editor", "split", KeyEvent.VK_BACK_SLASH) { activeTab?.split() }
         item("Toggle Explorer", "explorer", KeyEvent.VK_B, action = sidebar::toggleExplorer)
+        openThemes?.let { open ->
+            item("Color Theme…", "theme", KeyEvent.VK_T, shift = true) { open(this) }
+        }
         item("Editor Settings", "settings", KeyEvent.VK_COMMA, action = sidebar::toggleSettings)
         return menu
     }

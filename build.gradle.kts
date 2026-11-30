@@ -8,6 +8,7 @@ plugins {
 subprojects {
     repositories {
         mavenCentral()
+        google()
         ivy {
             name = "EclipseTm4e"
             url = uri("https://download.eclipse.org/tm4e/releases/0.15.1/plugins/")
