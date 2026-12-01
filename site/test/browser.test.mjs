@@ -196,7 +196,7 @@ for (const width of [320, 768, 1440]) {
       }
 
       await page.goto(origin + '/benchmarks/');
-      const region = page.getByRole('region', { name: 'Scrollable table' });
+      const region = page.getByRole('region', { name: 'Scrollable table' }).first();
       assert.ok(await region.isVisible());
       if (width === 320) {
         assert.ok(await region.evaluate((node) => node.scrollWidth > node.clientWidth));
