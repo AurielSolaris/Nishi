@@ -40,9 +40,19 @@ Install your server separately. Nishi detects a matching executable on `PATH`. S
 }
 ```
 
+## Integrated terminal
+
+Open the Nishi menu and choose **Toggle Terminal**, or press Ctrl plus backtick (Cmd plus backtick on macOS). The first session starts in the open workspace, or your home directory if no folder is open. The profile list shows detected Bash, Zsh, Fish, PowerShell, Windows PowerShell, and Command Prompt installations. Select **Stop**, choose a shell, and select **Start** to switch.
+
+The terminal stays active when hidden. The text uses the theme’s monospace font and the editor font size. As the window changes size, Nishi updates the shell’s row and column counts.
+
+## Source Control
+
+Install Git and make sure it is on `PATH`. Select the branch icon in the activity bar. Open a repository, initialize the current folder, or clone into an empty folder. Click a changed file to review its diff. Stage the changes you want, enter a commit message, and select **Commit**.
+
 ## Color themes
 
-Open **Editor Settings → Theme…** or choose **Color Theme…** from the workbench menu. Edit color and font values to preview them live. Use **Reset Preview** to restore the selected theme or **Save as New Theme** to keep your edits. **Night** is the built-in default. Nishi applies your selection to the open workbench and remembers it across launches.
+Open **Editor Settings → Theme…** or choose **Color Theme…** from the workbench menu. Edit color and font values to preview them live. Use **Reset Preview** to restore the selected theme or **Save as New Theme** to keep your edits. **Night** is the default dark theme. **Day** is the built-in light theme. Nishi applies your selection to the open workbench and remembers it across launches.
 
 To add a custom theme, place a UTF-8 `.properties` file in `~/.nishi/themes/` and restart Nishi. Give the file a unique lowercase `id` and a display `name`. Omitted tokens inherit Night. Colors use `#RRGGBB`.
 
@@ -69,4 +79,5 @@ syntax.keyword=#E0BEFF
 | `Ctrl+Shift+K` | Connect or disconnect the language server |
 | `Ctrl+Shift+I` | Show hover documentation |
 | `Ctrl+\` | Toggle split view |
+| `` Ctrl+` `` | Toggle integrated terminal |
 | `Ctrl+B` / `Ctrl+,` | Toggle explorer / editor settings |

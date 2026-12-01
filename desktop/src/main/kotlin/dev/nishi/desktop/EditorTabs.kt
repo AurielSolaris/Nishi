@@ -54,7 +54,7 @@ internal class EditorTabs(
             }, BorderLayout.EAST)
         }
         split.isEnabled = false
-        surfaces.add(welcome(), "welcome")
+        surfaces.add(workbenchScroll(welcome()), "welcome")
         add(bar, BorderLayout.NORTH)
         add(surfaces, BorderLayout.CENTER)
     }
@@ -106,7 +106,7 @@ internal class EditorTabs(
             val controls = JPanel(FlowLayout(FlowLayout.RIGHT, 4, 6)).apply {
                 isOpaque = false
                 add(dirty)
-                add(IconButton("x", "Close tab", 22, size = 13) { onClose(tab) })
+                add(IconButton("x", "Close tab", Night.controlSize, size = Night.smallIcon) { onClose(tab) })
             }
             add(title, BorderLayout.CENTER)
             add(controls, BorderLayout.EAST)
@@ -121,7 +121,7 @@ internal class EditorTabs(
         }
 
         override fun getPreferredSize(): Dimension =
-            Dimension(super.getPreferredSize().width.coerceIn(106, 200), Night.tabHeight - 1)
+            Dimension(super.getPreferredSize().width.coerceIn(124, 232), Night.tabHeight - 1)
 
         override fun getMaximumSize(): Dimension = preferredSize
 
@@ -135,7 +135,7 @@ internal class EditorTabs(
                 ),
             )
             title.text = tab.nameForTab
-            title.icon = WorkbenchIcons.glyph(WorkbenchIcons.file(tab.nameForTab), 14)
+            title.icon = WorkbenchIcons.glyph(WorkbenchIcons.file(tab.nameForTab), Night.controlIcon)
             title.iconTextGap = 7
             title.foreground = if (selected) Night.bright else Night.muted
             dirty.text = if (tab.hasDiskConflict) "▲" else "●"
@@ -153,19 +153,19 @@ internal class EditorTabs(
         val content = JPanel().apply {
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
             isOpaque = false
-            add(JLabel(WorkbenchIcons.brand(72)).apply { alignmentX = LEFT_ALIGNMENT })
+            add(JLabel(WorkbenchIcons.brand(88)).apply { alignmentX = LEFT_ALIGNMENT })
             add(Box.createVerticalStrut(16))
-            add(Night.label("Nishi", 30, Night.bright, bold = true).apply { alignmentX = LEFT_ALIGNMENT })
+            add(Night.label("Nishi", Night.welcomeTitle, Night.bright, bold = true).apply { alignmentX = LEFT_ALIGNMENT })
             add(Box.createVerticalStrut(4))
-            add(Night.label("nishi — निशा / নিশি, night.", 14).apply {
+            add(Night.label("nishi — निशा / নিশি, night.", Night.headingText).apply {
                 alignmentX = LEFT_ALIGNMENT
-                val readable = Night.readableFont(text, 14)
+                val readable = Night.readableFont(text, Night.headingText)
                 if (readable == null) text = "nishi — night." else font = readable
             })
             add(Box.createVerticalStrut(4))
-            add(Night.label("A modern resurrection of Atom.", 14).apply { alignmentX = LEFT_ALIGNMENT })
+            add(Night.label("A modern resurrection of Atom.", Night.bodyText).apply { alignmentX = LEFT_ALIGNMENT })
             add(Box.createVerticalStrut(24))
-            add(JPanel(GridLayout(3, 2, 24, 7)).apply {
+            add(JPanel(GridLayout(3, 2, 16, 9)).apply {
                 isOpaque = false
                 alignmentX = LEFT_ALIGNMENT
                 val key = if (System.getProperty("os.name").startsWith("Mac")) "⌘" else "Ctrl"
@@ -176,10 +176,10 @@ internal class EditorTabs(
                     add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
                         isOpaque = false
                         for (token in listOf(key, shortcut)) {
-                            add(Night.label(token, 11, Night.text).apply {
+                            add(Night.label(token, Night.smallText, Night.text).apply {
                                 isOpaque = true
                                 background = Night.panel
-                                font = Night.mono(11)
+                                font = Night.mono(Night.smallText)
                                 border = BorderFactory.createCompoundBorder(
                                     BorderFactory.createMatteBorder(1, 1, 2, 1, Night.border),
                                     BorderFactory.createEmptyBorder(1, 5, 1, 5),
@@ -198,7 +198,7 @@ internal class EditorTabs(
             weightx = 1.0
             weighty = 1.0
             anchor = GridBagConstraints.NORTHWEST
-            insets = Insets(40, 36, 16, 20)
+            insets = Insets(40, 20, 16, 12)
         })
     }
 }

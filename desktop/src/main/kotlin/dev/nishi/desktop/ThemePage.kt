@@ -22,7 +22,7 @@ import androidx.compose.material.Button
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.Typography
-import androidx.compose.material.darkColors
+import androidx.compose.material.Colors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposePanel
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontFamily
 import dev.nishi.editor.NishiTheme
 import dev.nishi.editor.ThemeRegistry
@@ -199,9 +200,21 @@ private fun ThemePage(
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 internal fun NishiComposeTheme(theme: NishiTheme, content: @Composable () -> Unit) {
     val colors = theme.colors
-    MaterialTheme(typography = Typography(defaultFontFamily = FontFamily(theme.typography.ui)), colors = darkColors(
+    val typography = Typography(defaultFontFamily = FontFamily(theme.typography.ui))
+    MaterialTheme(typography = typography.copy(
+        body1 = typography.body1.copy(fontSize = Night.bodyText.sp),
+        body2 = typography.body2.copy(fontSize = Night.bodyText.sp),
+        subtitle1 = typography.subtitle1.copy(fontSize = Night.headingText.sp),
+        subtitle2 = typography.subtitle2.copy(fontSize = Night.bodyText.sp),
+        caption = typography.caption.copy(fontSize = Night.smallText.sp),
+        button = typography.button.copy(fontSize = Night.bodyText.sp, letterSpacing = 0.sp),
+    ), colors = Colors(
+        isLight = ThemeContrast.ratio(0x000000, colors.primaryBackground) >
+            ThemeContrast.ratio(0xFFFFFF, colors.primaryBackground),
         primary = rgb(colors.primary),
+        primaryVariant = rgb(colors.primary),
         secondary = rgb(colors.secondary),
+        secondaryVariant = rgb(colors.secondary),
         background = rgb(colors.primaryBackground),
         surface = rgb(colors.secondaryBackground),
         onPrimary = rgb(ThemeContrast.readable(colors.foreground, colors.primary)),
@@ -209,6 +222,7 @@ internal fun NishiComposeTheme(theme: NishiTheme, content: @Composable () -> Uni
         onBackground = rgb(ThemeContrast.readable(colors.foreground, colors.primaryBackground)),
         onSurface = rgb(ThemeContrast.readable(colors.foreground, colors.secondaryBackground)),
         error = rgb(ThemeContrast.readable(colors.error, colors.primaryBackground)),
+        onError = rgb(ThemeContrast.readable(colors.foreground, colors.error)),
     ), content = content)
 }
 

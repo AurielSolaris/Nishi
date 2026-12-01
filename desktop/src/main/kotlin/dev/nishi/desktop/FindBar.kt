@@ -4,6 +4,7 @@ import java.awt.BorderLayout
 import java.awt.Dimension
 import java.awt.FlowLayout
 import java.awt.Graphics
+import java.awt.Graphics2D
 import java.awt.event.ActionEvent
 import java.awt.event.FocusAdapter
 import java.awt.event.FocusEvent
@@ -23,12 +24,12 @@ import javax.swing.event.DocumentListener
 internal class FindBar(private val activeTab: () -> EditorTab?) : JPanel() {
     private val query = field("Find")
     private val replacement = field("Replace")
-    private val summary = Night.label("", 11).apply {
+    private val summary = Night.label("", Night.smallText).apply {
         horizontalAlignment = SwingConstants.RIGHT
-        preferredSize = Dimension(84, 24)
+        preferredSize = Dimension(104, Night.controlSize)
     }
     private val replaceRow = JPanel(BorderLayout(6, 0)).apply { isOpaque = false }
-    private val expand = IconButton("chevron-right", "Show replace", 22) { toggleReplace(!replaceRow.isVisible) }
+    private val expand = IconButton("chevron-right", "Show replace") { toggleReplace(!replaceRow.isVisible) }
     private val matchCase = option("case-sensitive", "Match case")
     private val wholeWord = option("whole-word", "Whole word")
     private val regex = option("regex", "Regular expression")
@@ -57,7 +58,7 @@ internal class FindBar(private val activeTab: () -> EditorTab?) : JPanel() {
         })
         replaceRow.add(JPanel().apply {
             isOpaque = false
-            preferredSize = Dimension(22, 24)
+            preferredSize = Dimension(Night.controlSize, Night.controlSize)
         }, BorderLayout.WEST)
         replaceRow.add(replacement, BorderLayout.CENTER)
         replaceRow.add(JPanel(FlowLayout(FlowLayout.RIGHT, 6, 0)).apply {
@@ -97,7 +98,7 @@ internal class FindBar(private val activeTab: () -> EditorTab?) : JPanel() {
 
     private fun toggleReplace(show: Boolean) {
         replaceRow.isVisible = show
-        expand.icon = WorkbenchIcons.glyph(if (show) "chevron-down" else "chevron-right", 15)
+        expand.icon = WorkbenchIcons.glyph(if (show) "chevron-down" else "chevron-right", Night.controlIcon)
         expand.toolTipText = if (show) "Hide replace" else "Show replace"
         expand.accessibleContext.accessibleName = expand.toolTipText
         revalidate()
@@ -205,14 +206,14 @@ internal class FindBar(private val activeTab: () -> EditorTab?) : JPanel() {
 
     private fun field(label: String) = object : JTextField() {
         init {
-            font = Night.ui(12)
+            font = Night.ui()
             foreground = Night.text
             background = Night.chrome
             caretColor = Night.bright
             selectionColor = Night.selection
             toolTipText = label
             getAccessibleContext().accessibleName = label
-            preferredSize = Dimension(80, 26)
+            preferredSize = Dimension(104, Night.controlSize)
             updateBorder()
             addFocusListener(object : FocusAdapter() {
                 override fun focusGained(event: FocusEvent) = updateBorder()
@@ -230,16 +231,22 @@ internal class FindBar(private val activeTab: () -> EditorTab?) : JPanel() {
         override fun paintComponent(graphics: Graphics) {
             super.paintComponent(graphics)
             if (text.isEmpty()) {
-                graphics.color = Night.muted
-                graphics.font = font
-                val metrics = graphics.fontMetrics
-                graphics.drawString(label, insets.left, (height - metrics.height) / 2 + metrics.ascent)
+                val g = graphics.create() as Graphics2D
+                try {
+                    g.smoothText()
+                    g.color = Night.muted
+                    g.font = font
+                    val metrics = g.fontMetrics
+                    g.drawString(label, insets.left, (height - metrics.height) / 2 + metrics.ascent)
+                } finally {
+                    g.dispose()
+                }
             }
         }
     }
 
     private fun actionButton(label: String, action: () -> Unit) = JButton(label).apply {
-        font = Night.ui(12)
+        font = Night.ui()
         background = Night.chrome
         foreground = Night.text
         border = BorderFactory.createCompoundBorder(

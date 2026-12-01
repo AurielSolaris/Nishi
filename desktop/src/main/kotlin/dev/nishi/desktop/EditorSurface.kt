@@ -4,7 +4,6 @@ import java.awt.Dimension
 import java.awt.Graphics
 import java.awt.Graphics2D
 import java.awt.Point
-import java.awt.RenderingHints
 import javax.swing.JComponent
 import javax.swing.JScrollPane
 import javax.swing.JTextArea
@@ -12,7 +11,7 @@ import javax.swing.plaf.basic.BasicTextAreaUI
 import javax.swing.text.Document
 
 internal data class EditorAppearance(
-    val fontSize: Int = 13,
+    val fontSize: Int = Night.editorText,
     val tabSize: Int = 2,
     val lineNumbers: Boolean = true,
     val highlightCurrentLine: Boolean = true,
@@ -76,7 +75,7 @@ internal class EditorSurface(document: Document, highlighting: SyntaxHighlightin
                 g.fillRect(0, row.y, width, row.height)
             }
         }
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+        g.smoothText()
         super.paintComponent(g)
         g.dispose()
     }
@@ -92,7 +91,7 @@ internal class EditorSurface(document: Document, highlighting: SyntaxHighlightin
             val editor = this@EditorSurface
             val clip = graphics.clipBounds
             val g = graphics.create() as Graphics2D
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+            g.smoothText()
             g.color = Night.editor
             g.fillRect(clip.x, clip.y, clip.width, clip.height)
             g.color = Night.border

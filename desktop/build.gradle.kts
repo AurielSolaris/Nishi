@@ -5,7 +5,16 @@ plugins {
     application
 }
 
+repositories {
+    maven("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies") {
+        content { includeGroup("org.jetbrains.jediterm") }
+    }
+}
+
 dependencies {
+    implementation("org.jetbrains.jediterm:jediterm-core:3.76")
+    implementation("org.jetbrains.jediterm:jediterm-ui:3.76")
+    implementation("org.jetbrains.pty4j:pty4j:0.14.0")
     implementation(compose.desktop.currentOs)
     implementation(compose.foundation)
     implementation(compose.material)
@@ -23,6 +32,9 @@ distributions {
     main {
         contents {
             from(rootProject.files("LICENSE", "LICENSE-MIT", "NOTICE.md", "THIRD_PARTY_LICENSE.md")) {
+                into("licenses")
+            }
+            from(layout.projectDirectory.dir("licenses")) {
                 into("licenses")
             }
         }

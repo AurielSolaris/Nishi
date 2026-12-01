@@ -3,7 +3,7 @@ package dev.nishi.editor
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** Registry and change notifications are independent of UI toolkit and persistence. */
-class ThemeRegistry(themes: Collection<NishiTheme> = listOf(DefaultThemes.dark)) {
+class ThemeRegistry(themes: Collection<NishiTheme> = DefaultThemes.all) {
     private val themesById = themes.associateBy { it.id }.toMutableMap()
     private val listeners = CopyOnWriteArrayList<(NishiTheme) -> Unit>()
 

@@ -1,5 +1,8 @@
 package dev.nishi.desktop
 
+import androidx.compose.runtime.mutableStateOf
+import dev.nishi.editor.NishiTheme
+import java.nio.file.Path
 import java.awt.BorderLayout
 import java.awt.CardLayout
 import java.awt.Component
@@ -24,11 +27,13 @@ import javax.swing.plaf.basic.BasicSpinnerUI
 internal class WorkbenchSidebar(
     explorer: WorkspaceExplorer,
     chooseFile: () -> Unit,
-    chooseFolder: () -> Unit,
+    private val chooseFolder: () -> Unit,
     newBuffer: () -> Unit,
     refresh: () -> Unit,
     find: () -> Unit,
     applyAppearance: (EditorAppearance) -> Unit,
+    private val chooseCloneDestination: ((Path) -> Unit) -> Unit,
+    private val openClonedFolder: (Path) -> Unit,
     private val openThemes: (() -> Unit)? = null,
 ) : JPanel(BorderLayout()) {
     private val cards = CardLayout()
@@ -37,11 +42,15 @@ internal class WorkbenchSidebar(
         border = BorderFactory.createMatteBorder(0, 0, 0, 1, Night.border)
         background = Night.panel
     }
-    private val rootName = Night.label("EXPLORER", 11)
+    private val rootName = Night.label("EXPLORER", Night.smallText)
     private val explorerCards = CardLayout()
     private val explorerBody = JPanel(explorerCards).apply { background = Night.panel }
-    private val explorerButton = IconButton("folder-tree", "Explorer", 36, size = 18) { toggle("explorer") }
-    private val settingsButton = IconButton("settings", "Editor settings", 36, size = 18) { toggle("settings") }
+    private val explorerButton = IconButton("folder-tree", "Explorer", Night.railButton, size = Night.railIcon) { toggle("explorer") }
+    private val sourceButton = IconButton("git-branch", "Source Control", Night.railButton, size = Night.railIcon) { toggleSourceControl() }
+    private val sourceDirectory = mutableStateOf<Path?>(null)
+    private val sourceTheme = mutableStateOf(Night.currentTheme)
+    private val sourceRefresh = mutableStateOf(0)
+    private val settingsButton = IconButton("settings", "Editor settings", Night.railButton, size = Night.railIcon) { toggle("settings") }
     private var visiblePanel = "explorer"
     private var workbenchLayout = WorkbenchLayout.WIDE
     private var regularPanelVisible = true
@@ -60,7 +69,9 @@ internal class WorkbenchSidebar(
             add(Box.createVerticalStrut(8))
             button(explorerButton)
             add(Box.createVerticalStrut(4))
-            button(IconButton("search", "Find in file", 36, size = 18, action = find))
+            button(IconButton("search", "Find in file", Night.railButton, size = Night.railIcon, action = find))
+            add(Box.createVerticalStrut(4))
+            button(sourceButton)
             add(Box.createVerticalGlue())
             button(settingsButton)
             add(Box.createVerticalStrut(8))
@@ -69,7 +80,7 @@ internal class WorkbenchSidebar(
             background = Night.panel
             for ((label, action) in listOf("Open a file…" to chooseFile, "Open a folder…" to chooseFolder)) {
                 add(JButton(label).apply {
-                    font = Night.ui(12)
+                    font = Night.ui()
                     foreground = Night.accent
                     isContentAreaFilled = false
                     border = BorderFactory.createEmptyBorder(3, 0, 3, 0)
@@ -82,16 +93,16 @@ internal class WorkbenchSidebar(
         val explorerPanel = JPanel(BorderLayout()).apply {
             background = Night.panel
             add(header(rootName, listOf(
-                IconButton("file-plus", "New buffer", 22, size = 14, action = newBuffer),
-                IconButton("refresh-cw", "Refresh explorer", 22, size = 14, action = refresh),
-                IconButton("ellipsis", "Open folder", 22, size = 14, action = chooseFolder),
+                IconButton("file-plus", "New buffer", Night.controlSize, size = Night.smallIcon, action = newBuffer),
+                IconButton("refresh-cw", "Refresh explorer", Night.controlSize, size = Night.smallIcon, action = refresh),
+                IconButton("ellipsis", "Open folder", Night.controlSize, size = Night.smallIcon, action = chooseFolder),
             )), BorderLayout.NORTH)
             add(explorerBody, BorderLayout.CENTER)
             add(JPanel(FlowLayout(FlowLayout.LEFT, 6, 6)).apply {
                 background = Night.panel
                 border = BorderFactory.createMatteBorder(1, 0, 0, 0, Night.border)
                 add(Night.label("●", 10, Night.success))
-                add(Night.label("Kotlin/JVM · ${System.getProperty("os.name")}", 11))
+                add(Night.label("Kotlin/JVM · ${System.getProperty("os.name")}", Night.smallText))
             }, BorderLayout.SOUTH)
         }
         sidebar.add(explorerPanel, "explorer")
@@ -101,10 +112,32 @@ internal class WorkbenchSidebar(
         add(sidebar, BorderLayout.CENTER)
     }
 
-    fun workspaceSelected(name: String) {
+    fun workspaceSelected(name: String, directory: Path) {
+        sourceDirectory.value = directory
+        refreshSourceControl()
         rootName.text = name.uppercase(Locale.ROOT)
         rootName.toolTipText = name
         explorerCards.show(explorerBody, "tree")
+    }
+
+    fun updateSourceTheme(theme: NishiTheme) { sourceTheme.value = theme }
+
+    fun refreshSourceControl() { sourceRefresh.value++ }
+
+    fun toggleSourceControl() {
+        if (sidebar.components.none { it.name == "source-control" }) {
+            sidebar.add(nishiComposePanel {
+                NishiComposeTheme(sourceTheme.value) {
+                    SourceControlPanel(
+                        sourceDirectory.value, sourceRefresh.value,
+                        { javax.swing.SwingUtilities.invokeLater(chooseFolder) },
+                        chooseCloneDestination, openClonedFolder,
+                    )
+                }
+            }.apply { name = "source-control" }, "source-control")
+        }
+        refreshSourceControl()
+        toggle("source-control")
     }
 
     fun toggleExplorer() = toggle("explorer")
@@ -129,6 +162,7 @@ internal class WorkbenchSidebar(
         sidebar.isVisible = if (workbenchLayout == WorkbenchLayout.COMPACT) compactPanelVisible else regularPanelVisible
         cards.show(sidebar, visiblePanel)
         explorerButton.isSelected = sidebar.isVisible && visiblePanel == "explorer"
+        sourceButton.isSelected = sidebar.isVisible && visiblePanel == "source-control"
         settingsButton.isSelected = sidebar.isVisible && visiblePanel == "settings"
         revalidate()
         repaint()
@@ -137,13 +171,13 @@ internal class WorkbenchSidebar(
     private fun header(title: javax.swing.JLabel, actions: List<IconButton> = emptyList()) =
         JPanel(BorderLayout(3, 0)).apply {
             background = Night.panel
-            preferredSize = Dimension(0, 40)
+            preferredSize = Dimension(0, Night.tabHeight)
             border = BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Night.border),
                 BorderFactory.createEmptyBorder(0, 14, 0, 8),
             )
             add(title, BorderLayout.CENTER)
-            add(JPanel(FlowLayout(FlowLayout.RIGHT, 1, 8)).apply {
+            add(JPanel(FlowLayout(FlowLayout.RIGHT, 1, 5)).apply {
                 isOpaque = false
                 actions.forEach(::add)
             }, BorderLayout.EAST)
@@ -176,7 +210,7 @@ internal class WorkbenchSidebar(
                 caretColor = Night.bright
                 border = BorderFactory.createEmptyBorder(0, 6, 0, 5)
             }
-            spinner.preferredSize = Dimension(62, 24)
+            spinner.preferredSize = Dimension(72, Night.controlSize)
         }
         for (checkbox in listOf(wrap, numbers, highlight)) {
             checkbox.isOpaque = false
@@ -190,7 +224,7 @@ internal class WorkbenchSidebar(
             openThemes?.let { open ->
                 add(JButton("Theme…").apply {
                     horizontalAlignment = javax.swing.SwingConstants.LEADING
-                    font = Night.ui(12)
+                    font = Night.ui()
                     foreground = Night.settingsButtonText
                     background = Night.chrome
                     isOpaque = true
@@ -210,7 +244,7 @@ internal class WorkbenchSidebar(
                     addActionListener { open() }
                 })
             }
-            add(Night.label("EDITOR", 11, Night.accent, bold = true))
+            add(Night.label("EDITOR", Night.smallText, Night.accent, bold = true))
             for ((label, control) in listOf(
                 "Font size" to fontSize, "Tab size" to tabSize, "Word wrap" to wrap,
                 "Line numbers" to numbers, "Highlight current line" to highlight,
@@ -222,14 +256,14 @@ internal class WorkbenchSidebar(
                         BorderFactory.createMatteBorder(0, 0, 1, 0, Night.border),
                         BorderFactory.createEmptyBorder(7, 0, 7, 0),
                     )
-                    add(Night.label(label, 12, Night.text), BorderLayout.CENTER)
+                    add(Night.label(label, Night.bodyText, Night.text), BorderLayout.CENTER)
                     add(control, BorderLayout.EAST)
                 })
             }
         }
         return JPanel(BorderLayout()).apply {
             background = Night.panel
-            add(header(Night.label("SETTINGS", 11)), BorderLayout.NORTH)
+            add(header(Night.label("SETTINGS", Night.smallText)), BorderLayout.NORTH)
             add(JPanel(BorderLayout()).apply {
                 background = Night.panel
                 add(controls, BorderLayout.NORTH)

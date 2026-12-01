@@ -11,7 +11,7 @@ If you want to try the current Kotlin editor, use the source checkout and Gradle
 ### Requirements
 
 - Git and a JDK. The build targets Java 17. The project README records a verification run with JDK 25.
-- Windows is the tested platform. The macOS and Linux commands below are documented in the repository.
+- The Kotlin editor can be built from source on Windows, macOS, and Linux. Terminal profiles depend on the shells installed on your machine.
 
 ## Run the editor
 

@@ -2,6 +2,10 @@
 
 ## Recent Kotlin workbench changes
 
+- The integrated terminal runs detected local shells in a PTY and follows the workbench’s font settings.
+- The Source Control panel adds repository cloning and initialization, diffs, staging, and commits.
+- Day joins the default Night theme. The workbench uses larger shared controls and smoother Swing text.
+
 - [Live theme customization and accessible contrast](https://github.com/AurielSolaris/Nishi/commit/123d37ef5dca2a1fe1c9cf24ec5a697f9ff3db61) added editable theme values, a settings entry, and contrast adjustments for the explorer and Compose controls.
 - [Language servers and Compose workspace controls](https://github.com/AurielSolaris/Nishi/commit/f840b9a341f94362b72a8da2a9e10d459aa3c737) added local diagnostics and navigation, the Compose file picker and explorer, and an adaptive desktop layout.
 

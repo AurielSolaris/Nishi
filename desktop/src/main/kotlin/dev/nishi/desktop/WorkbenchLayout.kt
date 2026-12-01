@@ -3,10 +3,10 @@ package dev.nishi.desktop
 import java.awt.Dimension
 
 internal enum class WorkbenchLayout(val sidebarWidth: Int) {
-    COMPACT(180),
-    MEDIUM(208),
+    COMPACT(216),
+    MEDIUM(248),
     WIDE(Night.sidebarWidth),
-    EXTRA_WIDE(288);
+    EXTRA_WIDE(320);
 
     companion object {
         fun forWidth(width: Int) = when {

@@ -118,18 +118,18 @@ class NishiWindowTest {
             active = tab.activeArea
             active.append(" second")
             active.caretPosition = 3
-            window.setSize(620, 500)
         }
         SwingUtilities.invokeAndWait {
             try {
-                window.validate()
+                // Drive the workbench layout directly, independent of native window-manager events.
+                window.contentPane.setSize(620, 500)
+                window.contentPane.doLayout()
                 assertEquals(Night.railWidth, sidebar.width)
                 assertTrue(tab.activeArea === active)
                 assertEquals(3, active.caretPosition)
                 assertEquals("first second", active.text)
                 tab.undo()
                 assertEquals("first", active.text)
-                window.setSize(1200, 700)
             } catch (error: Throwable) {
                 window.dispose()
                 throw error
@@ -137,7 +137,8 @@ class NishiWindowTest {
         }
         SwingUtilities.invokeAndWait {
             try {
-                window.validate()
+                window.contentPane.setSize(1200, 700)
+                window.contentPane.doLayout()
                 assertEquals(Night.railWidth + Night.sidebarWidth, sidebar.width)
                 assertTrue(explorerPanel.isShowing)
                 assertTrue(descendants(explorer).any { it === explorerPanel })

@@ -27,7 +27,7 @@ fun main(args: Array<String>) {
         errors.add(error.message.orEmpty())
         emptyList()
     }
-    val registry = ThemeRegistry(listOf(DefaultThemes.dark) + custom)
+    val registry = ThemeRegistry(DefaultThemes.all + custom)
     try {
         files.selectedId()?.let { id ->
             if (registry.available().any { it.id == id }) registry.select(id)

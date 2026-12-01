@@ -29,6 +29,10 @@ import javax.swing.plaf.UIResource
 import javax.swing.plaf.FontUIResource
 import javax.swing.plaf.basic.BasicScrollBarUI
 
+internal fun Graphics2D.smoothText() {
+    setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+}
+
 internal object Night {
     private var theme = DefaultThemes.dark
     val currentTheme: NishiTheme get() = theme
@@ -54,11 +58,24 @@ internal object Night {
     val success = token { it.colors.pass }
     val danger = token { it.colors.error }
 
-    const val titleHeight = 36
-    const val tabHeight = 36
-    const val statusHeight = 24
-    const val railWidth = 48
-    const val sidebarWidth = 248
+    const val smallText = 14
+    const val bodyText = 16
+    const val headingText = 18
+    const val welcomeTitle = 38
+    const val editorText = 16
+
+    const val smallIcon = 16
+    const val controlIcon = 18
+    const val railIcon = 24
+    const val controlSize = 32
+    const val railButton = 44
+    const val titleHeight = 44
+    const val tabHeight = 44
+    const val statusHeight = 32
+    const val railWidth = 56
+    const val sidebarWidth = 280
+    const val terminalMinHeight = 220
+    const val terminalHeight = 264
 
     private val fonts by lazy { GraphicsEnvironment.getLocalGraphicsEnvironment().availableFontFamilyNames.toSet() }
     private fun family(requested: String, fallback: String): String =
@@ -74,10 +91,10 @@ internal object Night {
 
     private class ThemeFont(family: String, style: Int, size: Int, val mono: Boolean) : Font(family, style, size)
 
-    fun ui(size: Int = 13, bold: Boolean = false): Font =
+    fun ui(size: Int = bodyText, bold: Boolean = false): Font =
         ThemeFont(uiFamily, if (bold) Font.BOLD else Font.PLAIN, size, mono = false)
 
-    fun mono(size: Int = 13): Font = ThemeFont(monoFamily, Font.PLAIN, size, mono = true)
+    fun mono(size: Int = editorText): Font = ThemeFont(monoFamily, Font.PLAIN, size, mono = true)
     fun syntax(kind: SyntaxKind): Color = Color(theme.syntax.getValue(kind))
 
     fun apply(theme: NishiTheme, root: Component? = null) {
@@ -105,6 +122,8 @@ internal object Night {
             .firstOrNull { it.canDisplayUpTo(text) == -1 }
 
     fun install() {
+        // Swing delegates read this default when their components install a UI.
+        UIManager.put(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
         val colorKeys = mapOf(
             "control" to panel, "info" to panel, "text" to text,
             "Panel.background" to panel, "Label.foreground" to text,
@@ -128,7 +147,7 @@ internal object Night {
         UIManager.put("ScrollBar.width", 9)
     }
 
-    fun label(text: String, size: Int = 12, color: Color = muted, bold: Boolean = false) =
+    fun label(text: String, size: Int = bodyText, color: Color = muted, bold: Boolean = false) =
         JLabel(text).apply {
             font = ui(size, bold)
             foreground = color
@@ -195,9 +214,9 @@ internal object WorkbenchIcons {
 internal class IconButton(
     name: String,
     label: String,
-    width: Int = 24,
+    width: Int = Night.controlSize,
     height: Int = width,
-    size: Int = 15,
+    size: Int = Night.controlIcon,
     private val hoverColor: Color = Night.hover,
     action: () -> Unit,
 ) : JButton(WorkbenchIcons.glyph(name, size)) {

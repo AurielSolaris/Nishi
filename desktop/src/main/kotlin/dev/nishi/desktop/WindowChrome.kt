@@ -22,14 +22,14 @@ import javax.swing.event.MouseInputAdapter
 internal class WindowChrome(private val window: JFrame, menu: JPopupMenu) : JPanel(GridLayout(1, 3)) {
     private val caption = Night.label("Nishi").apply { horizontalAlignment = SwingConstants.CENTER }
     private var restoreBounds: Rectangle? = null
-    private val maximize = IconButton("square", "Maximize", 44, Night.titleHeight, 12) { toggleMaximize() }
+    private val maximize = IconButton("square", "Maximize", 48, Night.titleHeight, Night.smallIcon) { toggleMaximize() }
 
     init {
         background = Night.chrome
         preferredSize = Dimension(0, Night.titleHeight)
         border = BorderFactory.createMatteBorder(0, 0, 1, 0, Night.border)
-        val brand = JButton("Nishi", WorkbenchIcons.brand(18)).apply {
-            font = Night.ui(13, bold = true)
+        val brand = JButton("Nishi", WorkbenchIcons.brand(Night.railIcon)).apply {
+            font = Night.ui(bold = true)
             foreground = Night.bright
             iconTextGap = 8
             toolTipText = "Nishi menu"
@@ -37,17 +37,17 @@ internal class WindowChrome(private val window: JFrame, menu: JPopupMenu) : JPan
             border = BorderFactory.createEmptyBorder()
             addActionListener { menu.show(this, 0, height + 7) }
         }
-        val left = JPanel(FlowLayout(FlowLayout.LEFT, 12, 7)).apply {
+        val left = JPanel(FlowLayout(FlowLayout.LEFT, 12, 9)).apply {
             isOpaque = false
             add(brand)
         }
         val right = JPanel(FlowLayout(FlowLayout.RIGHT, 0, 0)).apply {
             isOpaque = false
-            add(IconButton("minus", "Minimize", 44, Night.titleHeight, 12) {
+            add(IconButton("minus", "Minimize", 48, Night.titleHeight, Night.smallIcon) {
                 window.extendedState = window.extendedState or JFrame.ICONIFIED
             })
             add(maximize)
-            add(IconButton("x", "Close window", 44, Night.titleHeight, 12, Night.danger) {
+            add(IconButton("x", "Close window", 48, Night.titleHeight, Night.smallIcon, Night.danger) {
                 window.dispatchEvent(WindowEvent(window, WindowEvent.WINDOW_CLOSING))
             })
         }
@@ -110,12 +110,12 @@ internal class WindowChrome(private val window: JFrame, menu: JPopupMenu) : JPan
                 bounds.x + insets.left, bounds.y + insets.top,
                 bounds.width - insets.left - insets.right, bounds.height - insets.top - insets.bottom,
             )
-            maximize.icon = WorkbenchIcons.glyph("copy", 12)
+            maximize.icon = WorkbenchIcons.glyph("copy", Night.smallIcon)
             maximize.toolTipText = "Restore window"
         } else {
             window.bounds = previous
             restoreBounds = null
-            maximize.icon = WorkbenchIcons.glyph("square", 12)
+            maximize.icon = WorkbenchIcons.glyph("square", Night.smallIcon)
             maximize.toolTipText = "Maximize"
         }
         maximize.accessibleContext.accessibleName = maximize.toolTipText

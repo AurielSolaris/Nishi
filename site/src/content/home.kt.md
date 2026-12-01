@@ -19,8 +19,12 @@ Compare two parts of the same document in split views. Each pane keeps its own c
 
 Bundled TextMate grammars color code as you type. Connect a compatible local language server to get diagnostics and hover documentation or navigate through definitions and references. The editor uses the capabilities your server advertises.
 
+## Run commands and review Git changes
+
+Open the integrated terminal to run a shell from your project folder. Use Source Control to review diffs, stage changes, and commit without leaving the editor.
+
 ## Make the workbench yours
 
-Start with Night and customize colors and fonts from Editor Settings. Preview changes as you make them and save a separate theme when you find a combination you like.
+Choose Night or Day, then customize colors and fonts from Editor Settings. Preview changes as you make them and save a separate theme when you find a combination you like.
 
 [Explore the available editor features](/features/) or see [what’s planned](/roadmap/).

@@ -7,8 +7,34 @@ import javax.swing.JPanel
 import javax.swing.SwingUtilities
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class WorkbenchThemeTest {
+    @Test
+    fun swingLabelsPaintAntialiasedText() = SwingUtilities.invokeAndWait {
+        try {
+            for (theme in DefaultThemes.all) {
+                Night.apply(theme)
+                val label = Night.label("Nishi workbench").apply {
+                    isOpaque = true
+                    background = Night.editor
+                    size = preferredSize
+                }
+                val image = BufferedImage(label.width, label.height, BufferedImage.TYPE_INT_RGB)
+                val graphics = image.createGraphics()
+                try {
+                    label.paint(graphics)
+                } finally {
+                    graphics.dispose()
+                }
+                val pixels = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+                assertTrue(pixels.any { it != label.background.rgb && it != label.foreground.rgb }, theme.name)
+            }
+        } finally {
+            Night.apply(DefaultThemes.dark)
+        }
+    }
+
     @Test
     fun existingSwingComponentPaintsWithNewTokens() = SwingUtilities.invokeAndWait {
         val night = DefaultThemes.dark

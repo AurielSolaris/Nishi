@@ -191,7 +191,7 @@ internal class WorkspaceExplorer(
                         2.dp, rgb(ThemeContrast.readable(theme.colors.focus, surface, ThemeContrast.INDICATOR)),
                     ) else Modifier
                     Row(
-                        Modifier.fillMaxWidth().height(25.dp)
+                        Modifier.fillMaxWidth().height(Night.controlSize.dp)
                             .background(rgb(surface)).then(focusBorder)
                             .semantics { selected = isSelected }
                             .clickable {
@@ -202,11 +202,11 @@ internal class WorkspaceExplorer(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         if (entry.isDirectory) {
-                            ExplorerIcon(if (isExpanded) "chevron-down" else "chevron-right", 11, icon)
-                            ExplorerIcon(if (isExpanded) "folder-open" else "folder", 15, icon)
+                            ExplorerIcon(if (isExpanded) "chevron-down" else "chevron-right", Night.smallIcon, icon)
+                            ExplorerIcon(if (isExpanded) "folder-open" else "folder", Night.controlIcon, icon)
                         } else {
-                            Spacer(Modifier.size(11.dp))
-                            ExplorerIcon(WorkbenchIcons.file(entry.file.name), 15,
+                            Spacer(Modifier.size(Night.smallIcon.dp))
+                            ExplorerIcon(WorkbenchIcons.file(entry.file.name), Night.controlIcon,
                                 rgb(ThemeContrast.readable(label, surface, ThemeContrast.INDICATOR)))
                         }
                         Text(

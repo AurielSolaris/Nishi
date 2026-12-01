@@ -21,7 +21,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import javax.swing.BorderFactory
 import javax.swing.AbstractAction
-import javax.swing.BoxLayout
 import javax.swing.JComponent
 import javax.swing.JFrame
 import javax.swing.JMenuItem
@@ -38,8 +37,8 @@ internal class NishiWindow(
     private val openThemes: ((NishiWindow) -> Unit)? = null,
 ) : JFrame("Nishi") {
     private val tabs: EditorTabs = EditorTabs(::updateActiveTab, ::closeTab)
-    private val status = Night.label("Ready", 11)
-    private val cursorStatus = Night.label("", 11).apply { horizontalAlignment = SwingConstants.RIGHT }
+    private val status = Night.label("Ready", Night.smallText)
+    private val cursorStatus = Night.label("", Night.smallText).apply { horizontalAlignment = SwingConstants.RIGHT }
     private val languageStatus = LanguageStatus(::chooseLanguage)
     private val servers: EditorLanguageServers = EditorLanguageServers({ activeTab }, {
         val tab = activeTab
@@ -64,8 +63,12 @@ internal class NishiWindow(
     private val find = FindBar { activeTab }
     private val sidebar = WorkbenchSidebar(
         explorer, ::chooseFile, ::chooseFolder, ::newBuffer, ::refreshExplorer, { find.open() }, ::changeAppearance,
-        openThemes?.let { open -> { open(this) } },
+        ::chooseCloneDestination, ::openFolder, openThemes?.let { open -> { open(this) } },
     )
+    private val terminal = IntegratedTerminal(
+        { workspace?.root ?: Path.of(System.getProperty("user.home")) },
+        ::toggleTerminal,
+    ).apply { isVisible = false }
     private val chrome = WindowChrome(this, commands())
     private val draftTimer = Timer(600) { flushDrafts() }.apply { isRepeats = false }
     private var workspace: Workspace? = null
@@ -85,7 +88,7 @@ internal class NishiWindow(
             display.bounds.width - insets.left - insets.right,
             display.bounds.height - insets.top - insets.bottom,
         )
-        minimumSize = Dimension(minOf(480, startup.width), minOf(320, startup.height))
+        minimumSize = Dimension(minOf(480, startup.width), minOf(420, startup.height))
         size = startup
         contentPane.layout = object : BorderLayout() {
             override fun layoutContainer(target: Container) {
@@ -114,27 +117,36 @@ internal class NishiWindow(
         add(JPanel(BorderLayout()).apply {
             background = Night.editor
             add(languagePicker.over(tabs), BorderLayout.CENTER)
-            add(JPanel().apply {
-                layout = BoxLayout(this, BoxLayout.Y_AXIS)
-                add(find)
-                add(footer)
-            }, BorderLayout.SOUTH)
+            add(find, BorderLayout.SOUTH)
         }, BorderLayout.CENTER)
+        add(JPanel(BorderLayout()).apply {
+            add(terminal, BorderLayout.CENTER)
+            add(footer, BorderLayout.SOUTH)
+        }, BorderLayout.SOUTH)
         addWindowListener(object : WindowAdapter() {
             override fun windowClosing(event: WindowEvent) = closeWindow()
         })
     }
 
+    private fun toggleTerminal() {
+        terminal.isVisible = !terminal.isVisible
+        contentPane.revalidate()
+        if (terminal.isVisible) terminal.showTerminal()
+        else activeTab?.activeArea?.requestFocusInWindow()
+    }
+
     fun updateTheme(theme: NishiTheme) {
         Night.apply(theme, this)
         explorer.updateTheme(theme)
+        sidebar.updateSourceTheme(theme)
+        terminal.refreshAppearance(appearance.fontSize)
     }
 
     fun openFolder(directory: Path): Unit = attempt {
         val next = Workspace.open(directory)
         explorer.mount(next)
         workspace = next
-        sidebar.workspaceSelected(next.name)
+        sidebar.workspaceSelected(next.name, next.root)
         status.text = "Workspace  ·  ${next.name}"
     }
 
@@ -183,6 +195,14 @@ internal class NishiWindow(
         filePicker.choose(this, FilePickerMode.FOLDER, workspace?.root, null)?.let(::openFolder)
     }
 
+    private fun chooseCloneDestination(onChoose: (Path) -> Unit) {
+        javax.swing.SwingUtilities.invokeLater {
+            attempt {
+                filePicker.choose(this, FilePickerMode.FOLDER, workspace?.root, null)?.let(onChoose)
+            }
+        }
+    }
+
     private fun chooseFile() = attempt {
         val selected = filePicker.choose(this, FilePickerMode.OPEN, workspace?.root, null) ?: return@attempt
         val target = selectedFile(selected)
@@ -201,8 +221,9 @@ internal class NishiWindow(
         return FileBinding(mounted, file, null)
     }
 
-    private fun refreshExplorer() = attempt {
+    private fun refreshExplorer(): Unit = attempt {
         workspace?.let(explorer::mount)
+        sidebar.refreshSourceControl()
         languageStatus.update(activeTab, servers.status(activeTab))
     }
 
@@ -298,6 +319,7 @@ internal class NishiWindow(
 
     private fun changeAppearance(settings: EditorAppearance) {
         appearance = settings
+        terminal.refreshAppearance(settings.fontSize)
         openTabs().forEach { it.applyAppearance(settings) }
     }
 
@@ -348,6 +370,7 @@ internal class NishiWindow(
         if (target.fingerprint == null && workspace?.root?.let {
                 target.file.root.resolve(target.file.relativePath).startsWith(it)
             } == true) refreshExplorer()
+        sidebar.refreshSourceControl()
         status.text = "Saved ${target.file.name}"
     }
 
@@ -379,6 +402,7 @@ internal class NishiWindow(
     }
 
     override fun dispose() {
+        terminal.close()
         servers.close()
         super.dispose()
     }
@@ -438,7 +462,9 @@ internal class NishiWindow(
         }
         menu.addSeparator()
         item("Split Editor", "split", KeyEvent.VK_BACK_SLASH) { activeTab?.split() }
+        item("Toggle Terminal", "terminal", KeyEvent.VK_BACK_QUOTE, action = ::toggleTerminal)
         item("Toggle Explorer", "explorer", KeyEvent.VK_B, action = sidebar::toggleExplorer)
+        menu.add(JMenuItem("Source Control").apply { addActionListener { sidebar.toggleSourceControl() } })
         openThemes?.let { open ->
             item("Color Theme…", "theme", KeyEvent.VK_T, shift = true) { open(this) }
         }

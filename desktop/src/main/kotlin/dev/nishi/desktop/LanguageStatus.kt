@@ -26,9 +26,9 @@ internal class LanguageStatus(
         }
     }.apply {
         name = "language-mode"
-        font = Night.ui(11)
+        font = Night.ui(Night.smallText)
         foreground = Night.text
-        icon = WorkbenchIcons.glyph("chevron-down", 10)
+        icon = WorkbenchIcons.glyph("chevron-down", Night.smallIcon)
         horizontalTextPosition = SwingConstants.LEADING
         iconTextGap = 4
         border = BorderFactory.createEmptyBorder(2, 6, 2, 6)
@@ -40,7 +40,7 @@ internal class LanguageStatus(
         toolTipText = "Change Language Mode"
         addActionListener { chooseLanguage() }
     }
-    private val serverLabel = Night.label("", 11, Night.text)
+    private val serverLabel = Night.label("", Night.smallText, Night.text)
     private var worker: SwingWorker<ServerDetection?, Unit>? = null
 
     init {

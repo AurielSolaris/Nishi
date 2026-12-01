@@ -16,7 +16,7 @@ class ThemeFiles(private val directory: Path) {
         if (Files.notExists(themesDirectory)) return emptyList()
         return Files.list(themesDirectory).use { paths ->
             val themes = mutableListOf<NishiTheme>()
-            val ids = mutableSetOf(DefaultThemes.dark.id)
+            val ids = DefaultThemes.all.mapTo(mutableSetOf()) { it.id }
             paths.filter { it.fileName.toString().endsWith(".properties") }.sorted().forEach { path ->
                 try {
                     val theme = load(path)
@@ -46,7 +46,7 @@ class ThemeFiles(private val directory: Path) {
     }
 
     fun saveTheme(theme: NishiTheme) {
-        require(Regex("[a-z0-9][a-z0-9-]*").matches(theme.id) && theme.id != DefaultThemes.dark.id)
+        require(Regex("[a-z0-9][a-z0-9-]*").matches(theme.id) && DefaultThemes.all.none { it.id == theme.id })
         Files.createDirectories(themesDirectory)
         val temporary = Files.createTempFile(themesDirectory, ".theme-", ".tmp")
         try {

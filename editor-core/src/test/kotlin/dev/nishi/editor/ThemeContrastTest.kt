@@ -24,6 +24,23 @@ class ThemeContrastTest {
     }
 
     @Test
+    fun dayTextAndSyntaxMeetContrastAcrossWorkbenchSurfaces() {
+        val day = DefaultThemes.light
+        val colors = day.colors
+        val surfaces = listOf(
+            colors.primaryBackground, colors.secondaryBackground, day.components.chrome,
+            colors.selection, colors.hover, day.components.currentLine,
+        )
+        val labels = listOf(colors.foreground, colors.foregroundSecondary, colors.muted, day.components.folderForeground)
+        for (surface in surfaces) {
+            for (text in labels + day.syntax.values) {
+                assertTrue(ThemeContrast.ratio(text, surface) >= ThemeContrast.TEXT,
+                    "#${text.toString(16)} on #${surface.toString(16)}")
+            }
+        }
+    }
+
+    @Test
     fun textFallbackClearsAAAcrossNeutralBackgrounds() {
         for (channel in 0..255) {
             val background = channel * 0x010101

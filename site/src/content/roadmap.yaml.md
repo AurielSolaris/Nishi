@@ -4,7 +4,7 @@ The Kotlin rewrite keeps the project’s dark workbench and split editing while 
 
 ## Available
 
-Editing, workspace navigation, split views, find and replace, TextMate grammars, per-tab language modes, language-server diagnostics, hover, and navigation, safer saves, and local draft recovery are in the current Kotlin source. See the [feature reference](/features/) for details.
+Editing, workspace navigation, split views, find and replace, TextMate grammars, per-tab language modes, language-server diagnostics, hover, and navigation, safer saves, local draft recovery, the integrated terminal, and Git source control are in the current Kotlin source. See the [feature reference](/features/) for details.
 
 ## Release target
 
@@ -16,6 +16,5 @@ Downloadable binaries are planned for Q2 2027. The [download page](/download/) t
 - Idle buffer eviction.
 - Language-server completion, signature help, workspace edits, symbols, and semantic highlighting.
 - [Extensions and Lua support](/extensions/).
-- An integrated terminal.
 
 The individual features above do not have published delivery dates. Follow [development on GitHub](https://github.com/AurielSolaris/Nishi/commits/main/) for the latest source changes.

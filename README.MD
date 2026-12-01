@@ -9,9 +9,9 @@
 
 ## The transition to Kotlin
 
-Nishi started as a TypeScript editor built on Bun and Electrobun. Development has moved to **Kotlin/JVM and Swing**, with Compose for the theme page, file picker, and explorer list. The rewrite keeps Nishi’s original icon, dark workbench, and split-pane editing while rebuilding the editor around separate document, filesystem, and desktop modules. The [v0.3.1 source](https://github.com/AurielSolaris/Nishi/tree/c27f6785973c2a5c3f89e7b268d39f9ae6cabecc) remains available in Git history.
+Nishi started as a TypeScript editor built on Bun and Electrobun. Development has moved to **Kotlin/JVM and Swing**, with Compose for the theme page, file picker, explorer, and Source Control panel. The rewrite keeps Nishi’s original icon, dark workbench, and split-pane editing while rebuilding the editor around separate document, filesystem, and desktop modules. The [v0.3.1 source](https://github.com/AurielSolaris/Nishi/tree/c27f6785973c2a5c3f89e7b268d39f9ae6cabecc) remains available in Git history.
 
-The Kotlin build is in early development. Windows is the tested platform. File watching, idle buffer eviction, extensions, Lua, and the integrated terminal are still ahead.
+The Kotlin build is in early development. File watching, idle buffer eviction, extensions, and Lua support are planned.
 
 ## What works
 
@@ -20,6 +20,9 @@ The Kotlin build is in early development. Windows is the tested platform. File w
 - **Syntax highlighting** · Bundled TextMate grammars cover HTML, CSS, SCSS, JavaScript, TypeScript, JSX, TSX, Java, Kotlin, Groovy, Bash, Batch, Go, JSON, JSONC, Markdown, Python, and Rust. Gradle scripts use Groovy or Kotlin, and `gradlew` uses Bash. Highlighting covers embedded CSS and JavaScript in HTML, TypeScript expressions in TSX, and fenced code blocks in Markdown. [Grammar sources](editor-core/src/main/resources/dev/nishi/editor/grammars/UPSTREAM.md)
 - **Language modes** · Click the language in the bottom-right status bar to open a searchable picker at the top of the window. Select a mode for the current tab or choose **Auto Detect** to use the filename again.
 - **Language servers** · Connect a local server from the workbench menu. Nishi synchronizes the active document, shows diagnostics in both split views, and can request hover documentation or navigate to definitions, declarations, and references. [Configuration and limitations](#language-servers).
+- **Integrated terminal** · Run an installed shell inside the workbench using JediTerm and Pty4J. The terminal starts in your workspace and stays active when hidden.
+- **Source Control** · Open, clone, or initialize a Git repository, review diffs, stage or unstage changes, and commit from the sidebar. Requires Git on `PATH`.
+- **Themes** · Switch between Night and Day or save your own palette and fonts.
 - **Safer saves** · Tabs keep their original workspace when you open another folder. Nishi checks for external changes before replacing a file, and preserves its line-ending style and UTF-8 BOM.
 - **Draft recovery** · Unsaved edits are journaled under `~/.nishi/kotlin-journal/` and reopened as drafts on the next launch. Files with disk conflicts are marked in the tab strip.
 - **Editor controls** · Adjust font size, tab width, wrapping, line numbers, and current-line highlighting from the settings panel. These settings apply to the current session.
@@ -51,7 +54,14 @@ Use **Open File…** for an individual file or **Open Folder…** to browse a wo
 | `Ctrl+F` / `Ctrl+H` | Find / replace |
 | `Ctrl+Shift+L` | Change language mode |
 | `Ctrl+\` | Toggle split view |
+| `` Ctrl+` `` | Toggle integrated terminal |
 | `Ctrl+B` / `Ctrl+,` | Toggle explorer / editor settings |
+
+## Integrated terminal
+
+Choose **Toggle Terminal** from the Nishi menu or press Ctrl plus backtick (Cmd plus backtick on macOS). Nishi starts a shell in the open workspace, or in your home directory when no folder is open. The shell selector shows detected Bash, Zsh, Fish, PowerShell, Windows PowerShell, and Command Prompt installations where available. To change shells, select **Stop**, pick a profile, and select **Start**.
+
+The terminal supports ANSI colors, interactive prompts, scrollback, and Unicode output. It uses the theme’s monospace font and the editor font size, with a monospace fallback for proportional font choices. The dock reserves at least 220 px for the terminal and updates the shell’s character grid when the window changes size. Local sessions use a PTY on Unix-like systems and ConPTY on supported Windows versions.
 
 ## Project layout
 
@@ -79,9 +89,9 @@ Workspace configuration takes precedence and asks for confirmation before launch
 
 ## Themes
 
-Open **Editor Settings → Theme…**, choose **Color Theme…** from the workbench menu, or press **Ctrl+Shift+T** (**Cmd+Shift+T** on macOS). The Compose theme page lists available themes. Night is the built-in default. Selection applies to the open workbench and is saved in `~/.nishi/theme`. Edit color and font values to preview them live. **Reset Preview** restores the selected theme and **Save as New Theme** stores your edits as a separate theme.
+Open **Editor Settings → Theme…**, choose **Color Theme…** from the workbench menu, or press **Ctrl+Shift+T** (**Cmd+Shift+T** on macOS). The Compose theme page lists available themes. **Night** is the default dark theme. **Day** is the built-in light theme. Selection applies to the open workbench and is saved in `~/.nishi/theme`. Edit color and font values to preview them live. **Reset Preview** restores the selected theme and **Save as New Theme** stores your edits as a separate theme.
 
-Put UTF-8 `.properties` files in `~/.nishi/themes/` before starting Nishi. Each file needs a unique lowercase `id` and a display `name`. Omitted tokens inherit Night. Color values use `#RRGGBB`.
+Put UTF-8 `.properties` files in `~/.nishi/themes/` before starting Nishi. Each file needs a unique lowercase `id` and a display `name`. The built-in IDs are `night` and `day`. Omitted tokens inherit Night. Color values use `#RRGGBB`.
 
 ```properties
 id=violet

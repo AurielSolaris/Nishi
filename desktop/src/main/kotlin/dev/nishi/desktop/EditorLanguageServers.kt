@@ -178,7 +178,7 @@ internal class EditorLanguageServers(
             selectionMode = javax.swing.ListSelectionModel.SINGLE_SELECTION
             selectedIndex = 0
             visibleRowCount = minOf(12, locations.size)
-            font = Night.mono(12)
+            font = Night.mono(Night.smallText)
         }
         val view = javax.swing.JScrollPane(list).apply { preferredSize = java.awt.Dimension(535, 250) }
         if (JOptionPane.showConfirmDialog(tab, view, "Language server locations",
@@ -189,7 +189,7 @@ internal class EditorLanguageServers(
     private fun javax.swing.JTextArea.applyTheme(color: java.awt.Color, surface: java.awt.Color) {
         foreground = color
         background = surface
-        font = Night.ui(13)
+        font = Night.ui()
     }
 
     fun disconnect(tab: EditorTab) {

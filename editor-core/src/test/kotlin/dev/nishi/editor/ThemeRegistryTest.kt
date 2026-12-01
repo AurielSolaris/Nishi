@@ -8,14 +8,15 @@ class ThemeRegistryTest {
     @Test
     fun defaultThemeAndSwitching() {
         val dark = DefaultThemes.dark
-        val alternative = dark.copy(id = "alternative", name = "Alternative")
-        val registry = ThemeRegistry(listOf(dark, alternative))
+        val day = DefaultThemes.light
+        val registry = ThemeRegistry()
+        assertEquals(listOf(dark, day), registry.available())
         val changes = mutableListOf<NishiTheme>()
         registry.addListener { changes.add(it) }
         assertEquals(0x0F1420, registry.current.colors.primaryBackground)
-        registry.select("alternative")
-        registry.select("alternative")
-        assertEquals(listOf(alternative), changes)
+        registry.select("day")
+        registry.select("day")
+        assertEquals(listOf(day), changes)
         assertFailsWith<IllegalArgumentException> { registry.select("missing") }
     }
 

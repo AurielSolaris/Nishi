@@ -35,18 +35,18 @@ internal class LanguagePicker(
     private val model = DefaultListModel<Choice>()
     private val results = JList(model).apply {
         name = "language-options"
-        font = Night.ui(13)
+        font = Night.ui()
         background = Night.panel
         foreground = Night.text
         selectionBackground = Night.selection
         selectionForeground = Night.bright
-        fixedCellHeight = 26
+        fixedCellHeight = Night.controlSize
         selectionMode = ListSelectionModel.SINGLE_SELECTION
         getAccessibleContext().accessibleName = "Supported languages"
     }
     private val query = JTextField().apply {
         name = "language-filter"
-        font = Night.ui(13)
+        font = Night.ui()
         background = Night.editor
         foreground = Night.bright
         caretColor = Night.bright
@@ -56,10 +56,10 @@ internal class LanguagePicker(
         )
         getAccessibleContext().accessibleName = "Search supported languages"
     }
-    private val empty = Night.label("No matching languages", 12, Night.text).apply {
+    private val empty = Night.label("No matching languages", Night.smallText, Night.text).apply {
         border = BorderFactory.createEmptyBorder(5, 6, 5, 6)
     }
-    private val heading = Night.label("Select Language Mode", 13, Night.bright, bold = true)
+    private val heading = Night.label("Select Language Mode", Night.bodyText, Night.bright, bold = true)
     private val scroll = workbenchScroll(results, Night.panel)
     private val content = JPanel(BorderLayout())
 
@@ -156,7 +156,7 @@ internal class LanguagePicker(
 
     private fun preferredPickerHeight(): Int {
         val rows = model.size().coerceIn(1, 9)
-        return 82 + rows * results.fixedCellHeight
+        return 92 + rows * results.fixedCellHeight
     }
 
     private fun move(delta: Int) {

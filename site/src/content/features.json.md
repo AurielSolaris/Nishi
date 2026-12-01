@@ -1,6 +1,6 @@
 # Editor features
 
-Nishi combines a Swing editing workbench with Compose controls for the file picker, explorer, and theme editor. The sections below describe what’s available in the Kotlin editor today.
+Nishi combines a Swing editing workbench with Compose controls for the file picker, explorer, Source Control panel, and theme editor. The sections below describe what’s available in the Kotlin editor today.
 
 ## Editing and navigation
 
@@ -15,9 +15,15 @@ Nishi uses bundled TextMate grammars for Kotlin, Java, JavaScript, TypeScript, P
 
 Connect a separately installed language server for diagnostics, hover documentation, and navigation to definitions, declarations, or references. Split views share the connection for their document. The status bar shows the connection state and reported errors or warnings. [Set up a language server](/docs/#language-servers).
 
+## Terminal and Git
+
+Run Bash, Zsh, Fish, PowerShell, or Windows Command Prompt from the bottom dock when the shell is installed. The terminal starts in your workspace and supports ANSI colors, Unicode, and interactive commands. [Use the integrated terminal](/docs/#integrated-terminal).
+
+Use Source Control to clone or initialize a repository, inspect diffs, stage and unstage files, and commit your changes. [Work with Git](/docs/#source-control).
+
 ## Themes and layout
 
-Start with Night or open **Editor Settings → Theme…** to edit colors and fonts. Changes preview in the workbench as you type. Save the result as its own theme to switch back to it later. The sidebar also adapts to the width of the window, so a compact layout leaves more room for the editor. [Customize the theme](/docs/#color-themes).
+Start with the dark Night theme, switch to the light Day theme, or edit colors and fonts from **Editor Settings → Theme…**. Changes preview in the workbench as you type. Save the result as its own theme to switch back to it later. The sidebar also adapts to the width of the window, so a compact layout leaves more room for the editor. [Customize the theme](/docs/#color-themes).
 
 ## Saves and recovery
 

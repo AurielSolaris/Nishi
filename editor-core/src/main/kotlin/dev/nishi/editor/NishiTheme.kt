@@ -47,6 +47,40 @@ object DefaultThemes {
         typography = ThemeTypography("Serif", "Monospaced", "Dialog"),
         components = ThemeComponents(chrome = 0x0B0F19, currentLine = 0x131C30),
     )
+
+    val light = NishiTheme(
+        id = "day", name = "Day",
+        colors = ThemeColors(
+            primary = 0x2458B5, secondary = 0xDCE8FB, primaryBackground = 0xFFFFFF,
+            secondaryBackground = 0xF1F4FA, warn = 0x7D5100, error = 0xA32235,
+            pass = 0x166637, foreground = 0x26334C, foregroundSecondary = 0x17243C,
+            muted = 0x4F5D74, border = 0xC2CCDD, selection = 0xCCE0FF,
+            focus = 0x2458B5, hover = 0xE2EBFA, active = 0xDFE9F8,
+        ),
+        typography = dark.typography,
+        components = ThemeComponents(chrome = 0xE8EDF6, currentLine = 0xEDF3FC, folderForeground = 0x253D68),
+        syntax = mapOf(
+            SyntaxKind.KEYWORD to 0x6331A0,
+            SyntaxKind.STRING to 0x23653B,
+            SyntaxKind.NUMBER to 0x914215,
+            SyntaxKind.COMMENT to 0x546179,
+            SyntaxKind.TYPE to 0x176276,
+            SyntaxKind.PROPERTY to 0x775000,
+            SyntaxKind.HEADING to 0x2458A4,
+            SyntaxKind.TAG to 0x9A3050,
+            SyntaxKind.FUNCTION to 0x344CAA,
+            SyntaxKind.VARIABLE to 0x264B70,
+            SyntaxKind.PARAMETER to 0x833460,
+            SyntaxKind.CONSTANT to 0x834319,
+            SyntaxKind.OPERATOR to 0x225378,
+            SyntaxKind.PUNCTUATION to 0x4F5D74,
+            SyntaxKind.ESCAPE to 0x764D04,
+            SyntaxKind.MARKUP to 0x31568F,
+            SyntaxKind.INVALID to 0xA32235,
+        ),
+    )
+
+    val all = listOf(dark, light)
 }
 
 private val nightSyntax = mapOf(
