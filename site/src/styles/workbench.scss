@@ -111,21 +111,20 @@ a:hover { color: var(--bright); }
 }
 .theme-switch {
   position: relative;
-  &::after {
-    content: "";
+  .icon {
     position: absolute;
-    inset: 50% .75rem auto auto;
-    width: .37rem;
-    height: .37rem;
-    border: solid var(--accent);
-    border-width: 0 2px 2px 0;
-    transform: translateY(-70%) rotate(45deg);
+    inset-block: 0;
+    inset-inline-end: .55rem;
+    margin-block: auto;
+    color: var(--accent);
     pointer-events: none;
   }
   select {
     appearance: none;
-    min-block-size: 2.75rem;
-    padding: .4rem 1.7rem .4rem .65rem;
+    display: block;
+    block-size: 2.75rem;
+    padding-block: 0;
+    padding-inline: .65rem 1.85rem;
     border: 1px solid var(--accent);
     border-radius: .35rem;
     background: var(--panel);

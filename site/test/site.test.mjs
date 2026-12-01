@@ -37,7 +37,13 @@ test('registry has unique routes, metadata, filenames and Markdown sources', asy
     assert.equal(new Set(registry.map((page) => page[key])).size, registry.length, key);
   }
   assert.deepEqual(registry.map(({ order }) => order), registry.map((_, index) => index + 1));
-  assert.deepEqual((await readdir('src/content')).sort(), registry.map(({ content }) => content).sort());
+  const sources = [...await readdir('src/content'), 'CHANGELOG.md'];
+  assert.deepEqual(sources.sort(), registry.map(({ content }) => content).sort());
+  const changelog = await readFile('../CHANGELOG.md', 'utf8');
+  const changelogHtml = await readFile(artifact(sitePath('/changelog/')), 'utf8');
+  for (const heading of changelog.matchAll(/^#{1,3} (.+)$/gm)) {
+    assert.ok(changelogHtml.includes(heading[1]), heading[1]);
+  }
   for (const page of pages) assert.match(page.route, /^\/(?:[a-z-]+\/)*$/);
   assert.equal(pages[0].route, '/');
 });

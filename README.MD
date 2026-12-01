@@ -13,6 +13,8 @@ Nishi started as a TypeScript editor built on Bun and Electrobun. Development ha
 
 The Kotlin build is in early development. File watching, idle buffer eviction, extensions, and Lua support are planned.
 
+See the [changelog](CHANGELOG.md) for the history of both workbench implementations and the website.
+
 ## What works
 
 - **Editing** · Open and save individual UTF-8 files directly, or open a folder to browse a workspace. Split a document into two views with independent carets and shared text and undo history.

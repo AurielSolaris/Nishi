@@ -15,6 +15,7 @@ bun run test:browser
 
 ## Update content
 
+- Edit the repository’s [CHANGELOG.md](../CHANGELOG.md) to update the changelog on both GitHub and the website.
 - Edit the Markdown files in `src/content/`. Their final `.md` extension selects the parser. Changing a displayed filename does not change the Markdown format.
 - To add a page, add its Markdown file and register its route, filename, title, description, icon, display language and order in `src/pages.ts`. The registry supplies the routes, explorer and sitemap. Provide one level-one heading, and keep existing heading text stable where other pages link to it.
 - Write internal links as root-relative URLs using the registered routes. Use relative filesystem paths for local Markdown images and include descriptive alt text. The build rewrites internal root-relative links for the configured base path and emits optimized images with dimensions.
