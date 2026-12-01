@@ -9,7 +9,7 @@
 
 ## The transition to Kotlin
 
-Nishi started as a TypeScript editor built on Bun and Electrobun. Development has moved to **Kotlin/JVM and Swing**, with Compose for the theme page, file picker, explorer, and Source Control panel. The rewrite keeps Nishi’s original icon, dark workbench, and split-pane editing while rebuilding the editor around separate document, filesystem, and desktop modules. The [v0.3.1 source](https://github.com/AurielSolaris/Nishi/tree/c27f6785973c2a5c3f89e7b268d39f9ae6cabecc) remains available in Git history.
+Nishi started as a TypeScript editor built on Bun and Electrobun. Development has moved to **Kotlin/JVM and Swing**, with Compose for the theme page, file picker, explorer, Source Control panel, and terminal toolbar. The rewrite keeps Nishi’s original icon, dark workbench, and split-pane editing while rebuilding the editor around separate document, filesystem, and desktop modules. The [v0.3.1 source](https://github.com/AurielSolaris/Nishi/tree/c27f6785973c2a5c3f89e7b268d39f9ae6cabecc) remains available in Git history.
 
 The Kotlin build is in early development. File watching, idle buffer eviction, extensions, and Lua support are planned.
 
@@ -26,6 +26,16 @@ The Kotlin build is in early development. File watching, idle buffer eviction, e
 - **Safer saves** · Tabs keep their original workspace when you open another folder. Nishi checks for external changes before replacing a file, and preserves its line-ending style and UTF-8 BOM.
 - **Draft recovery** · Unsaved edits are journaled under `~/.nishi/kotlin-journal/` and reopened as drafts on the next launch. Files with disk conflicts are marked in the tab strip.
 - **Editor controls** · Adjust font size, tab width, wrapping, line numbers, and current-line highlighting from the settings panel. These settings apply to the current session.
+
+## Screenshots
+
+**Source Control in Night.** Staged and unstaged files appear alongside the editor.
+
+![Night theme with the Source Control panel showing staged and unstaged files beside a Kotlin weather preview](docs/source-control.png)
+
+**Integrated terminal in Day.** The shell profile and session controls sit above the live prompt.
+
+![Day theme with a Kotlin file open and Bash running in the integrated terminal below it](docs/day-terminal.png)
 
 ## Run from source
 
@@ -59,7 +69,7 @@ Use **Open File…** for an individual file or **Open Folder…** to browse a wo
 
 ## Integrated terminal
 
-Choose **Toggle Terminal** from the Nishi menu or press Ctrl plus backtick (Cmd plus backtick on macOS). Nishi starts a shell in the open workspace, or in your home directory when no folder is open. The shell selector shows detected Bash, Zsh, Fish, PowerShell, Windows PowerShell, and Command Prompt installations where available. To change shells, select **Stop**, pick a profile, and select **Start**.
+Click **Open Terminal** in the activity bar, choose **Toggle Terminal** from the Nishi menu, or press Ctrl plus backtick (Cmd plus backtick on macOS). Press **F6** to move focus between the terminal grid and toolbar. Nishi starts a shell in the open workspace, or in your home directory when no folder is open. The shell selector shows detected Bash, Zsh, Fish, PowerShell, Windows PowerShell, and Command Prompt installations where available. To change shells, select **Stop**, pick a profile, and select **Start**.
 
 The terminal supports ANSI colors, interactive prompts, scrollback, and Unicode output. It uses the theme’s monospace font and the editor font size, with a monospace fallback for proportional font choices. The dock reserves at least 220 px for the terminal and updates the shell’s character grid when the window changes size. Local sessions use a PTY on Unix-like systems and ConPTY on supported Windows versions.
 

@@ -74,6 +74,7 @@ internal object Night {
     const val statusHeight = 32
     const val railWidth = 56
     const val sidebarWidth = 280
+    const val terminalToolbarHeight = 76
     const val terminalMinHeight = 220
     const val terminalHeight = 264
 
@@ -238,9 +239,17 @@ internal class IconButton(
     override fun paintComponent(graphics: Graphics) {
         val g = graphics.create() as Graphics2D
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-        if (isEnabled && (model.isRollover || hasFocus())) {
+        if (isEnabled && (model.isRollover || hasFocus() || isSelected)) {
             g.color = hoverColor
             g.fillRoundRect(0, 0, width, height, 6, 6)
+        }
+        if (hasFocus()) {
+            val surface = parent?.background ?: background
+            val focus = ThemeContrast.readable(Night.focus.rgb and 0xFFFFFF, surface.rgb and 0xFFFFFF,
+                ThemeContrast.INDICATOR)
+            g.color = Color(focus)
+            g.stroke = java.awt.BasicStroke(2f)
+            g.drawRoundRect(1, 1, width - 3, height - 3, 6, 6)
         }
         g.dispose()
         super.paintComponent(graphics)

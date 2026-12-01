@@ -31,6 +31,7 @@ internal class WorkbenchSidebar(
     newBuffer: () -> Unit,
     refresh: () -> Unit,
     find: () -> Unit,
+    toggleTerminal: () -> Unit,
     applyAppearance: (EditorAppearance) -> Unit,
     private val chooseCloneDestination: ((Path) -> Unit) -> Unit,
     private val openClonedFolder: (Path) -> Unit,
@@ -47,6 +48,8 @@ internal class WorkbenchSidebar(
     private val explorerBody = JPanel(explorerCards).apply { background = Night.panel }
     private val explorerButton = IconButton("folder-tree", "Explorer", Night.railButton, size = Night.railIcon) { toggle("explorer") }
     private val sourceButton = IconButton("git-branch", "Source Control", Night.railButton, size = Night.railIcon) { toggleSourceControl() }
+    private val terminalButton = IconButton("terminal", "Open Terminal", Night.railButton, size = Night.railIcon,
+        action = toggleTerminal)
     private val sourceDirectory = mutableStateOf<Path?>(null)
     private val sourceTheme = mutableStateOf(Night.currentTheme)
     private val sourceRefresh = mutableStateOf(0)
@@ -72,6 +75,8 @@ internal class WorkbenchSidebar(
             button(IconButton("search", "Find in file", Night.railButton, size = Night.railIcon, action = find))
             add(Box.createVerticalStrut(4))
             button(sourceButton)
+            add(Box.createVerticalStrut(4))
+            button(terminalButton)
             add(Box.createVerticalGlue())
             button(settingsButton)
             add(Box.createVerticalStrut(8))
@@ -139,6 +144,15 @@ internal class WorkbenchSidebar(
         refreshSourceControl()
         toggle("source-control")
     }
+
+    fun terminalVisibilityChanged(visible: Boolean) {
+        terminalButton.isSelected = visible
+        val label = if (visible) "Hide Terminal" else "Open Terminal"
+        terminalButton.toolTipText = label
+        terminalButton.accessibleContext.accessibleName = label
+    }
+
+    fun focusTerminalButton() = terminalButton.requestFocusInWindow()
 
     fun toggleExplorer() = toggle("explorer")
     fun toggleSettings() = toggle("settings")

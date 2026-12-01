@@ -62,7 +62,7 @@ internal class NishiWindow(
     private val explorer = WorkspaceExplorer(::openFile, ::showError)
     private val find = FindBar { activeTab }
     private val sidebar = WorkbenchSidebar(
-        explorer, ::chooseFile, ::chooseFolder, ::newBuffer, ::refreshExplorer, { find.open() }, ::changeAppearance,
+        explorer, ::chooseFile, ::chooseFolder, ::newBuffer, ::refreshExplorer, { find.open() }, ::toggleTerminal, ::changeAppearance,
         ::chooseCloneDestination, ::openFolder, openThemes?.let { open -> { open(this) } },
     )
     private val terminal = IntegratedTerminal(
@@ -130,9 +130,10 @@ internal class NishiWindow(
 
     private fun toggleTerminal() {
         terminal.isVisible = !terminal.isVisible
+        sidebar.terminalVisibilityChanged(terminal.isVisible)
         contentPane.revalidate()
         if (terminal.isVisible) terminal.showTerminal()
-        else activeTab?.activeArea?.requestFocusInWindow()
+        else if (activeTab?.activeArea?.requestFocusInWindow() != true) sidebar.focusTerminalButton()
     }
 
     fun updateTheme(theme: NishiTheme) {

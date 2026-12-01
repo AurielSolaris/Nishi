@@ -1,6 +1,6 @@
 # Editor features
 
-Nishi combines a Swing editing workbench with Compose controls for the file picker, explorer, Source Control panel, and theme editor. The sections below describe what’s available in the Kotlin editor today.
+Nishi combines a Swing editing workbench with Compose controls for the file picker, explorer, Source Control panel, terminal toolbar, and theme editor. The sections below describe what’s available in the Kotlin editor today.
 
 ## Editing and navigation
 
@@ -19,7 +19,11 @@ Connect a separately installed language server for diagnostics, hover documentat
 
 Run Bash, Zsh, Fish, PowerShell, or Windows Command Prompt from the bottom dock when the shell is installed. The terminal starts in your workspace and supports ANSI colors, Unicode, and interactive commands. [Use the integrated terminal](/docs/#integrated-terminal).
 
+![Day theme with the Compose terminal toolbar and Bash open below a Kotlin file](../../../docs/day-terminal.png)
+
 Use Source Control to clone or initialize a repository, inspect diffs, stage and unstage files, and commit your changes. [Work with Git](/docs/#source-control).
+
+![Night theme with staged and unstaged files in Source Control beside a Kotlin file](../../../docs/source-control.png)
 
 ## Themes and layout
 

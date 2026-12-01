@@ -1,5 +1,6 @@
 package dev.nishi.desktop
 
+import androidx.compose.runtime.mutableStateOf
 import com.jediterm.core.Color
 import com.jediterm.core.util.TermSize
 import com.jediterm.terminal.ProcessTtyConnector
@@ -16,35 +17,40 @@ import com.pty4j.WinSize
 import dev.nishi.editor.ThemeContrast
 import java.awt.BorderLayout
 import java.awt.Dimension
-import java.awt.FlowLayout
+import java.awt.event.KeyEvent
 import java.awt.Font
 import java.awt.font.FontRenderContext
 import java.nio.file.Path
 import javax.swing.BorderFactory
-import javax.swing.JButton
-import javax.swing.JComboBox
 import javax.swing.JPanel
 import javax.swing.SwingUtilities
 import javax.swing.SwingWorker
+import javax.accessibility.AccessibleContext
+import javax.accessibility.AccessibleRole
 
 internal class IntegratedTerminal(
     private val directory: () -> Path,
     hide: () -> Unit,
     private val detectShells: () -> List<TerminalShell> = { TerminalShell.detect() },
 ) : JPanel(BorderLayout()), AutoCloseable {
-    private val heading = Night.label("Terminal", Night.smallText, Night.text)
-    private val status = Night.label("", Night.smallText)
-    private val profiles = JComboBox<TerminalShell>().apply {
-        font = Night.ui(Night.smallText)
-        accessibleContext.accessibleName = "Terminal shell"
-    }
-    private val start = JButton("Start").apply {
-        font = Night.ui(Night.smallText)
-        addActionListener { startSession() }
-    }
-    private val stop = JButton("Stop").apply {
-        font = Night.ui(Night.smallText)
-        addActionListener { stopSession("Session stopped.") }
+    private val theme = mutableStateOf(Night.currentTheme)
+    private val profiles = mutableStateOf<List<TerminalShell>>(emptyList())
+    private val selected = mutableStateOf<TerminalShell?>(null)
+    private val active = mutableStateOf(false)
+    private val status = mutableStateOf("")
+    private val focusRequest = mutableStateOf(0)
+    private val toolbar by lazy {
+        nishiComposePanel {
+            NishiComposeTheme(theme.value) {
+                TerminalToolbar(
+                    theme.value, profiles.value, selected.value, active.value, status.value, focusRequest.value,
+                    { selected.value = it },
+                    { if (active.value) stopSession("Session stopped.") else startSession() },
+                    { SwingUtilities.invokeLater(hide) },
+                    ::focusGrid,
+                )
+            }
+        }.apply { preferredSize = Dimension(0, Night.terminalToolbarHeight) }
     }
     private val settings = TerminalSettings()
     private var widget: ThemedTerminalWidget? = null
@@ -55,46 +61,46 @@ internal class IntegratedTerminal(
     init {
         background = Night.editor
         border = BorderFactory.createMatteBorder(1, 0, 0, 0, Night.border)
-        add(JPanel(BorderLayout(12, 0)).apply {
-            background = Night.chrome
-            border = BorderFactory.createEmptyBorder(0, 10, 0, 5)
-            add(heading, BorderLayout.WEST)
-            add(status, BorderLayout.CENTER)
-            add(JPanel(FlowLayout(FlowLayout.RIGHT, 4, 3)).apply {
-                isOpaque = false
-                add(profiles)
-                add(start)
-                add(stop)
-                add(IconButton("x", "Hide terminal", action = hide))
-            }, BorderLayout.EAST)
-        }, BorderLayout.NORTH)
-        updateControls(false)
     }
 
     override fun getMinimumSize() = Dimension(0, Night.terminalMinHeight)
     override fun getPreferredSize() = Dimension(0, Night.terminalHeight)
 
     fun showTerminal() {
-        if (profiles.itemCount == 0) {
-            detectShells().forEach(profiles::addItem)
-            if (profiles.itemCount == 0) status.text = "No supported shell found."
-            updateControls(false)
-            if (profiles.itemCount > 0) startSession()
-        } else {
-            widget?.requestFocusInWindow()
+        if (toolbar.parent == null) add(toolbar, BorderLayout.NORTH)
+        if (profiles.value.isEmpty()) {
+            profiles.value = detectShells()
+            selected.value = profiles.value.firstOrNull()
+            if (selected.value == null) {
+                status.value = "No supported shell found."
+                focusControls()
+            } else {
+                startSession(focusOnReady = true)
+            }
+        } else if (!focusGrid()) {
+            focusControls()
         }
     }
 
-    private fun startSession() {
+    private fun focusGrid(): Boolean = widget?.requestFocusInWindow() == true
+
+    private fun focusControls() {
+        toolbar.requestFocusInWindow()
+        focusRequest.value++
+    }
+
+    private fun startSession(focusOnReady: Boolean = false) {
         if (closed || launching || widget?.isSessionRunning == true) return
-        val profile = profiles.selectedItem as? TerminalShell ?: return
+        val profile = selected.value ?: return
         val cwd = directory()
         stopSession("")
         val session = ++generation
         launching = true
-        status.text = "Starting ${profile.name}…"
-        updateControls(true)
-        val next = ThemedTerminalWidget(settings)
+        status.value = "Starting ${profile.name}…"
+        active.value = true
+        val next = ThemedTerminalWidget(settings).apply {
+            (terminalPanel as WorkbenchTerminalPanel).onFocusControls = ::focusControls
+        }
         widget = next
         add(next, BorderLayout.CENTER)
         revalidate()
@@ -120,15 +126,14 @@ internal class IntegratedTerminal(
                             SwingUtilities.invokeLater {
                                 if (widget === next && session == generation) {
                                     val exit = runCatching { process.exitValue() }.getOrNull()
-                                    status.text = exit?.let { "Exited with code $it." } ?: "Session ended."
-                                    updateControls(false)
+                                    status.value = exit?.let { "Exited with code $it." } ?: "Session ended."
+                                    active.value = false
                                 }
                             }
                         }
                         next.start()
-                        status.text = cwd.toString()
-                        status.toolTipText = status.text
-                        if (isShowing) next.requestFocusInWindow()
+                        status.value = "F6 switches focus · $cwd"
+                        if (focusOnReady && isShowing) focusGrid()
                     }.onFailure { error ->
                         val detail = error.cause?.message ?: error.message
                         stopSession("Could not start ${profile.name}. ${detail.orEmpty()}")
@@ -136,13 +141,6 @@ internal class IntegratedTerminal(
                 }
             }.execute()
         }
-    }
-
-    private fun updateControls(active: Boolean) {
-        profiles.isEnabled = !active && profiles.itemCount > 0
-        start.isEnabled = profiles.isEnabled
-        stop.isEnabled = active
-        status.toolTipText = status.text
     }
 
     private fun stopSession(message: String) {
@@ -153,13 +151,14 @@ internal class IntegratedTerminal(
             remove(it)
             it.close()
         }
-        status.text = message
-        updateControls(false)
+        status.value = message
+        active.value = false
         revalidate()
         repaint()
     }
 
     fun refreshAppearance(fontSize: Int) {
+        theme.value = Night.currentTheme
         settings.fontSize = fontSize
         widget?.refreshAppearance()
     }
@@ -224,5 +223,28 @@ private class ThemedTerminalWidget(settings: TerminalSettings) : JediTermWidget(
 
 private class WorkbenchTerminalPanel(settings: SettingsProvider, buffer: TerminalTextBuffer, style: StyleState) :
     TerminalPanel(settings, buffer, style) {
+    var onFocusControls: (() -> Unit)? = null
+
+    override fun processKeyEvent(event: KeyEvent) {
+        if (event.keyCode == KeyEvent.VK_F6 && event.modifiersEx == 0 && event.id == KeyEvent.KEY_PRESSED) {
+            event.consume()
+            onFocusControls?.invoke()
+        } else {
+            super.processKeyEvent(event)
+        }
+    }
+
+    override fun getAccessibleContext(): AccessibleContext {
+        if (accessibleContext == null) {
+            accessibleContext = object : AccessibleJComponent() {
+                override fun getAccessibleRole() = AccessibleRole.PANEL
+            }.apply {
+                accessibleName = "Terminal session"
+                accessibleDescription = "Interactive shell. Press F6 to return to terminal controls."
+            }
+        }
+        return accessibleContext
+    }
+
     fun refreshFont() = reinitFontAndResize()
 }

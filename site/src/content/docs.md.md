@@ -42,7 +42,7 @@ Install your server separately. Nishi detects a matching executable on `PATH`. S
 
 ## Integrated terminal
 
-Open the Nishi menu and choose **Toggle Terminal**, or press Ctrl plus backtick (Cmd plus backtick on macOS). The first session starts in the open workspace, or your home directory if no folder is open. The profile list shows detected Bash, Zsh, Fish, PowerShell, Windows PowerShell, and Command Prompt installations. Select **Stop**, choose a shell, and select **Start** to switch.
+Click **Open Terminal** in the activity bar, choose **Toggle Terminal** from the Nishi menu, or press Ctrl plus backtick (Cmd plus backtick on macOS). Press **F6** to move focus between the terminal grid and toolbar. The first session starts in the open workspace, or your home directory if no folder is open. The profile list shows detected Bash, Zsh, Fish, PowerShell, Windows PowerShell, and Command Prompt installations. Select **Stop**, choose a shell, and select **Start** to switch.
 
 The terminal stays active when hidden. The text uses the theme’s monospace font and the editor font size. As the window changes size, Nishi updates the shell’s row and column counts.
 

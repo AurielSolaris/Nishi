@@ -2,6 +2,8 @@ package dev.nishi.desktop
 
 import com.jediterm.terminal.ui.JediTermWidget
 import com.pty4j.WinSize
+import dev.nishi.editor.DefaultThemes
+import dev.nishi.editor.ThemeContrast
 import java.awt.GraphicsEnvironment
 import java.awt.Font
 import java.nio.file.Files
@@ -58,6 +60,20 @@ class IntegratedTerminalTest {
         val mono = Font(Font.MONOSPACED, Font.BOLD, size)
         assertEquals(mono, terminalFont(size, mono))
         assertEquals(size, terminalFont(size).size)
+    }
+
+    @Test
+    fun toolbarColorsMeetContrastWithBuiltInAndLowContrastThemes() {
+        for (base in DefaultThemes.all) {
+            val chrome = base.components.chrome
+            val lowContrast = base.copy(colors = base.colors.copy(foreground = chrome, muted = chrome, focus = chrome))
+            for (theme in listOf(base, lowContrast)) {
+                val colors = TerminalToolbarColors.from(theme)
+                assertTrue(ThemeContrast.ratio(colors.text, colors.background) >= ThemeContrast.TEXT)
+                assertTrue(ThemeContrast.ratio(colors.status, colors.background) >= ThemeContrast.TEXT)
+                assertTrue(ThemeContrast.ratio(colors.focus, colors.background) >= ThemeContrast.INDICATOR)
+            }
+        }
     }
 
     @Test
@@ -133,6 +149,9 @@ class IntegratedTerminalTest {
                 panel.showTerminal()
                 assertSame(widget, panel.components.filterIsInstance<JediTermWidget>().single())
                 assertTrue(widget.isSessionRunning)
+                val accessibility = widget.terminalPanel.accessibleContext
+                assertEquals("Terminal session", accessibility.accessibleName)
+                assertContains(accessibility.accessibleDescription, "F6")
             }
         } finally {
             SwingUtilities.invokeAndWait {
