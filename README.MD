@@ -2,7 +2,7 @@
   <img src="desktop/src/main/resources/dev/nishi/desktop/nishi.png" width="96" height="96" alt="Nishi crescent moon and stars">
   <h1>Nishi</h1>
   <p><em>nishi</em> — निशा / নিশি, <strong>night</strong></p>
-  <p>An Atom-inspired desktop editor built with Kotlin/JVM, with TextMate highlighting and crash recovery for unsaved edits.</p>
+  <p>Your code deserves an editor. <strong>Not a browser.</strong></p>
 </div>
 
 ![Nishi highlighting HTML and its embedded CSS and JavaScript in the dark workbench](docs/workbench.png)
@@ -71,7 +71,7 @@ Use **Open File…** for an individual file or **Open Folder…** to browse a wo
 
 Click **Open Terminal** in the activity bar, choose **Toggle Terminal** from the Nishi menu, or press Ctrl plus backtick (Cmd plus backtick on macOS). Press **F6** to move focus between the terminal grid and toolbar. Nishi starts a shell in the open workspace, or in your home directory when no folder is open. The shell selector shows detected Bash, Zsh, Fish, PowerShell, Windows PowerShell, and Command Prompt installations where available. To change shells, select **Stop**, pick a profile, and select **Start**.
 
-The terminal supports ANSI colors, interactive prompts, scrollback, and Unicode output. It uses the theme’s monospace font and the editor font size, with a monospace fallback for proportional font choices. The dock reserves at least 220 px for the terminal and updates the shell’s character grid when the window changes size. Local sessions use a PTY on Unix-like systems and ConPTY on supported Windows versions.
+The terminal supports ANSI colors, interactive prompts, scrollback, and Unicode output. It uses the theme’s monospace font and the editor font size, with a monospace fallback for proportional font choices. The terminal and editor share a background. Default text, the 16-color ANSI palette, selection, search matches, and links follow the active theme live. Explicit RGB colors and extended ANSI colors are preserved. The dock reserves at least 220 px for the terminal and updates the shell’s character grid when the window changes size. Local sessions use a PTY on Unix-like systems and ConPTY on supported Windows versions.
 
 ## Project layout
 
@@ -124,6 +124,8 @@ syntax.keyword=#E0BEFF
 | `syntax.<kind>` | Editor syntax colors, keyed by lowercase `SyntaxKind` |
 
 `editor-core` owns the typed tokens and theme registry. `workspace-io` translates theme files and persists selection. The desktop applies the registry's theme in Swing and observes it in the Compose page. The desktop adds Compose Multiplatform and its Kotlin compiler plugin. Compose Desktop uses Skiko for rendering.
+
+The [Nishi website](https://nishi-kt.vercel.app/) also has a Night and Day switch in its title bar. The site remembers your selection in your browser.
 
 ## License
 

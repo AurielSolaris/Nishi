@@ -41,6 +41,47 @@ const structuredData = isHome && homeUrl && JSON.stringify({
     <link rel="apple-touch-icon" sizes="180x180" href={appleIcon.src} />
     <link rel="manifest" href={sitePath('/site.webmanifest')} />
     <meta name="theme-color" content="#0b0f19" />
+    <script is:inline data-theme-init>
+      (() => {
+        const root = document.documentElement;
+        const key = 'nishi:theme';
+        const readTheme = (fallback) => {
+          try {
+            return localStorage.getItem(key) === 'day' ? 'day' : 'night';
+          } catch {
+            return fallback;
+          }
+        };
+        root.dataset.theme = readTheme('night');
+        document.addEventListener('DOMContentLoaded', () => {
+          const selector = document.querySelector('#site-theme');
+          const meta = document.querySelector('meta[name="theme-color"]');
+          const apply = (value) => {
+            root.dataset.theme = value;
+            selector.value = value;
+            meta.content = getComputedStyle(root).getPropertyValue('--chrome').trim();
+          };
+          apply(root.dataset.theme);
+          selector.parentElement.hidden = false;
+          window.addEventListener('pageshow', () => {
+            // Refresh after the browser restores form values during history navigation.
+            requestAnimationFrame(() => apply(readTheme(root.dataset.theme)));
+          });
+          window.addEventListener('storage', (event) => {
+            if (event.key === key || event.key === null) apply(readTheme(root.dataset.theme));
+          });
+          selector.addEventListener('change', () => {
+            const next = selector.value === 'day' ? 'day' : 'night';
+            apply(next);
+            try {
+              localStorage.setItem(key, next);
+            } catch {
+              // Keep the current page themed even when persistence fails.
+            }
+          });
+        }, { once: true });
+      })();
+    </script>
     <meta property="og:title" content={title} />
     <meta property="og:description" content={page.description} />
     <meta property="og:type" content="website" />
@@ -70,7 +111,15 @@ const structuredData = isHome && homeUrl && JSON.stringify({
         <span>Nishi</span>
       </a>
       <span class="window-title" aria-hidden="true">{page.filename} — Nishi</span>
-      <a class="repo" href={repository}><Icon name="file-code" /> GitHub repository</a>
+      <div class="title-actions">
+        <a class="repo" href={repository} aria-label="GitHub repository"><Icon name="file-code" /><span>GitHub<span class="repo-suffix"> repository</span></span></a>
+        <span class="theme-switch" hidden>
+          <select id="site-theme" aria-label="Site theme" autocomplete="off">
+            <option value="night">Night</option>
+            <option value="day">Day</option>
+          </select>
+        </span>
+      </div>
     </header>
     <div class="workbench">
       <aside class="sidebar">

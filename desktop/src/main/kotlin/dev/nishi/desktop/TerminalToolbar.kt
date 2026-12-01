@@ -48,7 +48,7 @@ import dev.nishi.editor.ThemeContrast
 internal data class TerminalToolbarColors(val background: Int, val text: Int, val status: Int, val focus: Int) {
     companion object {
         fun from(theme: NishiTheme): TerminalToolbarColors {
-            val surface = theme.components.chrome
+            val surface = theme.colors.primaryBackground
             return TerminalToolbarColors(
                 surface,
                 ThemeContrast.readable(theme.colors.foreground, surface),

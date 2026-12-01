@@ -1,4 +1,4 @@
-# Nishi, a native desktop code editor
+# Your code deserves an editor. *Not a browser.*
 
 Nishi brings an Atom-inspired workbench to Kotlin/JVM. Open a file or a project folder, edit in split views, and keep unsaved work recoverable across restarts.
 

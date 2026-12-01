@@ -2,6 +2,8 @@
 
 ## Recent Kotlin workbench changes
 
+- The terminal shares the editor background and uses theme tokens for ANSI colors, selections, search matches, and links. The website also offers Night and Day themes.
+
 - The integrated terminal runs detected local shells in a PTY and follows the workbench’s font settings. The Compose toolbar adds a keyboard-accessible shell selector, and the activity bar opens the terminal directly.
 - The Source Control panel adds repository cloning and initialization, diffs, staging, and commits.
 - Day joins the default Night theme. The workbench uses larger shared controls and smoother Swing text.

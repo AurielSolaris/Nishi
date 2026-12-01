@@ -1,25 +1,18 @@
 package dev.nishi.desktop
 
 import androidx.compose.runtime.mutableStateOf
-import com.jediterm.core.Color
 import com.jediterm.core.util.TermSize
 import com.jediterm.terminal.ProcessTtyConnector
-import com.jediterm.terminal.TerminalColor
-import com.jediterm.terminal.TextStyle
 import com.jediterm.terminal.model.StyleState
 import com.jediterm.terminal.model.TerminalTextBuffer
 import com.jediterm.terminal.ui.JediTermWidget
 import com.jediterm.terminal.ui.TerminalPanel
-import com.jediterm.terminal.ui.settings.DefaultSettingsProvider
 import com.jediterm.terminal.ui.settings.SettingsProvider
 import com.pty4j.PtyProcess
 import com.pty4j.WinSize
-import dev.nishi.editor.ThemeContrast
 import java.awt.BorderLayout
 import java.awt.Dimension
 import java.awt.event.KeyEvent
-import java.awt.Font
-import java.awt.font.FontRenderContext
 import java.nio.file.Path
 import javax.swing.BorderFactory
 import javax.swing.JPanel
@@ -158,7 +151,11 @@ internal class IntegratedTerminal(
     }
 
     fun refreshAppearance(fontSize: Int) {
-        theme.value = Night.currentTheme
+        val nextTheme = Night.currentTheme
+        if (theme.value != nextTheme) {
+            settings.applyTheme(nextTheme)
+            theme.value = nextTheme
+        }
         settings.fontSize = fontSize
         widget?.refreshAppearance()
     }
@@ -184,32 +181,13 @@ private class ShellConnector(private val pty: PtyProcess, private val profile: T
     }
 }
 
-private class TerminalSettings : DefaultSettingsProvider() {
-    var fontSize = Night.editorText
-
-    override fun getTerminalFont() = terminalFont(fontSize)
-    override fun getTerminalFontSize() = fontSize.toFloat()
-    override fun useAntialiasing() = true
-    override fun useInverseSelectionColor() = false
-    override fun getSelectionColor() = TextStyle(
-        TerminalColor { Color(ThemeContrast.readable(Night.currentTheme.colors.foreground, Night.currentTheme.colors.selection)) },
-        TerminalColor { Color(Night.currentTheme.colors.selection) },
-    )
-}
-
-internal fun terminalFont(size: Int, preferred: Font = Night.mono(size)): Font {
-    val context = FontRenderContext(null, true, true)
-    val narrow = preferred.getStringBounds("iiii", context).width
-    val wide = preferred.getStringBounds("WWWW", context).width
-    return if (kotlin.math.abs(narrow - wide) < 0.01) preferred else Font(Font.MONOSPACED, Font.PLAIN, size)
-}
-
 private class ThemedTerminalWidget(settings: TerminalSettings) : JediTermWidget(80, 10, settings) {
-    override fun createDefaultStyle() = StyleState().apply {
-        setDefaultStyle(TextStyle(
-            TerminalColor { Color(Night.currentTheme.colors.foreground) },
-            TerminalColor { Color(Night.currentTheme.colors.primaryBackground) },
-        ))
+    init {
+        background = Night.editor
+    }
+
+    override fun createScrollBar() = super.createScrollBar().apply {
+        applyWorkbenchStyle(Night.editor, Night.editorScrollThumb, Night.editorScrollThumb)
     }
 
     override fun createTerminalPanel(settings: SettingsProvider, style: StyleState, buffer: TerminalTextBuffer) =

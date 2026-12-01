@@ -44,7 +44,7 @@ Install your server separately. Nishi detects a matching executable on `PATH`. S
 
 Click **Open Terminal** in the activity bar, choose **Toggle Terminal** from the Nishi menu, or press Ctrl plus backtick (Cmd plus backtick on macOS). Press **F6** to move focus between the terminal grid and toolbar. The first session starts in the open workspace, or your home directory if no folder is open. The profile list shows detected Bash, Zsh, Fish, PowerShell, Windows PowerShell, and Command Prompt installations. Select **Stop**, choose a shell, and select **Start** to switch.
 
-The terminal stays active when hidden. The text uses the theme’s monospace font and the editor font size. As the window changes size, Nishi updates the shell’s row and column counts.
+The terminal stays active when hidden. The text uses the theme’s monospace font and the editor font size. The terminal shares the editor’s background, and its default text, 16-color ANSI palette, links, selection, and search highlights update when you switch themes. Explicit RGB and extended ANSI colors stay as supplied by the shell. As the window changes size, Nishi updates the shell’s row and column counts.
 
 ## Source Control
 
@@ -66,6 +66,8 @@ syntax.keyword=#E0BEFF
 ```
 
 [See all supported theme tokens](https://github.com/AurielSolaris/Nishi#themes).
+
+Use the **Site theme** selector in the website’s title bar to switch between Night and Day here. The site remembers your choice in your browser.
 
 ## Windows shortcuts
 

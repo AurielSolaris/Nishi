@@ -163,7 +163,13 @@ internal class EditorTabs(
                 if (readable == null) text = "nishi — night." else font = readable
             })
             add(Box.createVerticalStrut(4))
-            add(Night.label("A modern resurrection of Atom.", Night.bodyText).apply { alignmentX = LEFT_ALIGNMENT })
+            add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
+                isOpaque = false
+                alignmentX = LEFT_ALIGNMENT
+                add(Night.label("Your code deserves an editor.", color = Night.text))
+                add(Box.createHorizontalStrut(4))
+                add(Night.label("Not a browser.", color = Night.editorAccentText, bold = true))
+            })
             add(Box.createVerticalStrut(24))
             add(JPanel(GridLayout(3, 2, 16, 9)).apply {
                 isOpaque = false

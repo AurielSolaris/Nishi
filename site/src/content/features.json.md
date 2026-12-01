@@ -17,7 +17,7 @@ Connect a separately installed language server for diagnostics, hover documentat
 
 ## Terminal and Git
 
-Run Bash, Zsh, Fish, PowerShell, or Windows Command Prompt from the bottom dock when the shell is installed. The terminal starts in your workspace and supports ANSI colors, Unicode, and interactive commands. [Use the integrated terminal](/docs/#integrated-terminal).
+Run Bash, Zsh, Fish, PowerShell, or Windows Command Prompt from the bottom dock when the shell is installed. The terminal starts in your workspace and supports ANSI colors, Unicode, and interactive commands. It shares the editor’s background and follows the active theme. [Use the integrated terminal](/docs/#integrated-terminal).
 
 ![Day theme with the Compose terminal toolbar and Bash open below a Kotlin file](../../../docs/day-terminal.png)
 

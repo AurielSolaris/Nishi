@@ -1,15 +1,20 @@
 package dev.nishi.desktop
 
+import com.jediterm.terminal.TerminalColor
+import com.jediterm.terminal.emulator.ColorPalette
 import com.jediterm.terminal.ui.JediTermWidget
 import com.pty4j.WinSize
 import dev.nishi.editor.DefaultThemes
 import dev.nishi.editor.ThemeContrast
+import java.awt.Component
+import java.awt.Container
 import java.awt.GraphicsEnvironment
 import java.awt.Font
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 import javax.swing.JFrame
+import javax.swing.JScrollBar
 import javax.swing.SwingUtilities
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -17,6 +22,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.assertSame
+import kotlin.test.assertNotNull
 import org.junit.Assume.assumeTrue
 
 class IntegratedTerminalTest {
@@ -65,14 +71,42 @@ class IntegratedTerminalTest {
     @Test
     fun toolbarColorsMeetContrastWithBuiltInAndLowContrastThemes() {
         for (base in DefaultThemes.all) {
-            val chrome = base.components.chrome
-            val lowContrast = base.copy(colors = base.colors.copy(foreground = chrome, muted = chrome, focus = chrome))
+            val background = base.colors.primaryBackground
+            val lowContrast = base.copy(colors = base.colors.copy(foreground = background, muted = background, focus = background))
             for (theme in listOf(base, lowContrast)) {
                 val colors = TerminalToolbarColors.from(theme)
+                assertEquals(background, colors.background)
                 assertTrue(ThemeContrast.ratio(colors.text, colors.background) >= ThemeContrast.TEXT)
                 assertTrue(ThemeContrast.ratio(colors.status, colors.background) >= ThemeContrast.TEXT)
                 assertTrue(ThemeContrast.ratio(colors.focus, colors.background) >= ThemeContrast.INDICATOR)
             }
+        }
+    }
+
+    @Test
+    fun cachedTerminalStylesFollowThemeAndPreserveExplicitColors() {
+        val settings = TerminalSettings(DefaultThemes.dark)
+        @Suppress("DEPRECATION")
+        val defaultStyle = settings.defaultStyle
+        val selection = settings.selectionColor
+        val match = settings.foundPatternColor
+        val link = settings.hyperlinkColor
+        val palette = settings.terminalColorPalette
+        val rgb = TerminalColor.rgb(23, 105, 210)
+        val extended = assertNotNull(ColorPalette.getIndexedTerminalColor(196))
+        fun rgbValue(color: TerminalColor?) = assertNotNull(color).toColor().rgb and 0xFFFFFF
+        for (theme in DefaultThemes.all) {
+            settings.applyTheme(theme)
+            val colors = theme.colors
+            assertEquals(colors.primaryBackground, rgbValue(defaultStyle.background))
+            assertEquals(colors.foreground, rgbValue(defaultStyle.foreground))
+            assertEquals(colors.selection, rgbValue(selection.background))
+            assertEquals(colors.primary, rgbValue(match.background))
+            assertEquals(colors.primary, rgbValue(link.foreground))
+            assertEquals(colors.error, palette.getForeground(TerminalColor.index(1)).rgb and 0xFFFFFF)
+            assertEquals(colors.pass, palette.getBackground(TerminalColor.index(2)).rgb and 0xFFFFFF)
+            assertEquals(rgb.toColor(), palette.getForeground(rgb))
+            assertEquals(extended.toColor(), palette.getBackground(extended))
         }
     }
 
@@ -152,6 +186,22 @@ class IntegratedTerminalTest {
                 val accessibility = widget.terminalPanel.accessibleContext
                 assertEquals("Terminal session", accessibility.accessibleName)
                 assertContains(accessibility.accessibleDescription, "F6")
+                val originalTheme = Night.currentTheme
+                try {
+                    for (background in listOf(0x000000, 0xFFFFFF)) {
+                        val theme = originalTheme.copy(colors = originalTheme.colors.copy(primaryBackground = background))
+                        Night.apply(theme, frame)
+                        panel.refreshAppearance(Night.editorText)
+                        val scrollbar = descendants(widget).filterIsInstance<JScrollBar>().single()
+                        assertEquals(background, scrollbar.background.rgb and 0xFFFFFF)
+                        assertEquals(background, widget.terminalPanel.background.rgb and 0xFFFFFF)
+                        assertEquals(background, TerminalToolbarColors.from(theme).background)
+                        assertTrue(widget.isSessionRunning)
+                    }
+                } finally {
+                    Night.apply(originalTheme, frame)
+                    panel.refreshAppearance(Night.editorText)
+                }
             }
         } finally {
             SwingUtilities.invokeAndWait {
@@ -159,6 +209,11 @@ class IntegratedTerminalTest {
                 frame.dispose()
             }
         }
+    }
+
+    private fun descendants(root: Component): Sequence<Component> = sequence {
+        yield(root)
+        if (root is Container) root.components.forEach { yieldAll(descendants(it)) }
     }
 
     private fun executable(root: Path, name: String): Path =

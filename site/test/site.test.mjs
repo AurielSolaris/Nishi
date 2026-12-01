@@ -73,7 +73,13 @@ test('static Markdown, navigation, metadata, images, routes and all internal lin
       assert.equal(schema['@type'], 'WebSite');
       assert.equal(schema.url, new URL(address, site).href);
     }
-    assert.equal(scripts.length, 1 + ld.length);
+    const themeInit = scripts.filter((tag) => attr(tag, 'data-theme-init') === '');
+    assert.equal(themeInit.length, 1, address);
+    const themeSelect = tags.find((tag) => tag.tagName === 'select' && attr(tag, 'id') === 'site-theme');
+    assert.equal(attr(themeSelect, 'aria-label'), 'Site theme', address);
+    assert.deepEqual([...elements(themeSelect)].filter((tag) => tag.tagName === 'option')
+      .map((tag) => attr(tag, 'value')), ['night', 'day'], address);
+    assert.equal(scripts.length, 2 + ld.length);
     assert.ok(tags.some((tag) => attr(tag, 'rel') === 'apple-touch-icon' && attr(tag, 'sizes') === '180x180'));
     assert.ok(tags.some((tag) => attr(tag, 'name') === 'apple-mobile-web-app-title' && attr(tag, 'content') === 'Nishi'));
     assert.ok(tags.some((tag) => attr(tag, 'rel') === 'manifest' && attr(tag, 'href') === sitePath('/site.webmanifest')));
@@ -119,6 +125,9 @@ test('static Markdown, navigation, metadata, images, routes and all internal lin
   }
 
   const home = documents.get(sitePath('/'));
+  const tagline = home.find((tag) => tag.tagName === 'h1');
+  assert.equal(textContent(tagline), 'Your code deserves an editor. Not a browser.');
+  assert.equal(textContent([...elements(tagline)].find(({ tagName }) => tagName === 'em')), 'Not a browser.');
   const screenshot = home.find((tag) => tag.tagName === 'img' && attr(tag, 'src')?.includes('workbench'));
   assert.match(attr(screenshot, 'alt'), /workbench/);
   const docs = documents.get(sitePath('/docs/'));
@@ -196,11 +205,12 @@ test('production output contains only public assets and fits first-load budgets'
   }
   const gzip = css.reduce((total, file) => total + gzipSync(file).length, 0);
   const brotli = css.reduce((total, file) => total + brotliCompressSync(file).length, 0);
-  const modules = tags.filter((tag) => tag.tagName === 'script' && attr(tag, 'type') === 'module');
-  const js = await Promise.all(modules.map((tag) => attr(tag, 'src')
+  const scripts = tags.filter((tag) => tag.tagName === 'script' &&
+    (attr(tag, 'type') === 'module' || attr(tag, 'data-theme-init') === ''));
+  const js = await Promise.all(scripts.map((tag) => attr(tag, 'src')
     ? readFile(artifact(attr(tag, 'src'))) : Buffer.from(textContent(tag))));
   const jsGzip = js.reduce((total, file) => total + gzipSync(file).length, 0);
-  assert.ok(jsGzip > 0 && jsGzip <= 4096, `Quick Access script: ${jsGzip} B gzip`);
+  assert.ok(jsGzip > 0 && jsGzip <= 4096, `First-load scripts: ${jsGzip} B gzip`);
   assert.ok(gzip > 0 && gzip <= 30 * 1024 && brotli <= 30 * 1024);
   t.diagnostic(`Home first load: JavaScript ${jsGzip} B gzip; CSS ${gzip} B gzip / ${brotli} B Brotli`);
 });

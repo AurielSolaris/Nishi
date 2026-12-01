@@ -94,6 +94,47 @@ test('Quick Access remembers visits, supports native shortcuts and can close the
   }
 });
 
+test('theme selection works on phones and persists across pages, reloads, and back navigation', async () => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 840 } });
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    const selector = page.getByRole('combobox', { name: 'Site theme' });
+    const scheme = () => page.locator('html').evaluate((root) => getComputedStyle(root).colorScheme);
+    assert.equal(await selector.inputValue(), 'night');
+    assert.equal(await scheme(), 'dark');
+    await selector.selectOption('day');
+    assert.equal(await scheme(), 'light');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole('link', { name: 'Read the docs' }).click();
+    assert.equal(await selector.inputValue(), 'day');
+    await page.reload();
+    assert.equal(await scheme(), 'light');
+    await selector.selectOption('night');
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector('#site-theme').value === 'night');
+    assert.equal(await selector.inputValue(), 'night');
+    assert.equal(await scheme(), 'dark');
+  } finally {
+    await context.close();
+  }
+});
+
+test('theme selection can still change the page when browser storage is blocked', async () => {
+  const context = await browser.newContext();
+  try {
+    await context.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } });
+    });
+    const page = await context.newPage();
+    await page.goto(origin);
+    await page.getByRole('combobox', { name: 'Site theme' }).selectOption('day');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'day');
+  } finally {
+    await context.close();
+  }
+});
+
 test('the site renders with its bundled UI and code fonts', async () => {
   const page = await browser.newPage();
   try {
@@ -179,11 +220,12 @@ for (const width of [320, 768, 1440]) {
   });
 }
 
-test('automated accessibility audit for all pages and the open mobile explorer', async () => {
+for (const theme of ['night', 'day']) test(`automated accessibility audit for ${theme} and the open mobile explorer`, async () => {
   const page = await browser.newPage({ viewport: { width: 768, height: 900 } });
   try {
     for (const route of [...pages.map((entry) => entry.route), '/does-not-exist/']) {
       await page.goto(origin + route);
+      await page.getByRole('combobox', { name: 'Site theme' }).selectOption(theme);
       await page.locator('.mobile-explorer summary').click();
       await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
       const violations = await page.evaluate(async () => {

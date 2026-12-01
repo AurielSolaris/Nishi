@@ -48,8 +48,12 @@ internal object Night {
     val border = token { it.colors.border }
     val text = token { it.colors.foreground }
     val muted = token { it.colors.muted }
+    val editorScrollThumb = token {
+        ThemeContrast.readable(it.colors.muted, it.colors.primaryBackground, ThemeContrast.INDICATOR)
+    }
     val bright = token { it.colors.foregroundSecondary }
     val accent = token { it.colors.primary }
+    val editorAccentText = token { ThemeContrast.readable(it.colors.primary, it.colors.primaryBackground) }
     val focus = token { it.colors.focus }
     val hover = token { it.colors.hover }
     val currentLine = token { it.components.currentLine }
@@ -260,28 +264,35 @@ internal fun workbenchScroll(view: Component, color: Color = Night.editor) = JSc
     border = null
     background = color
     viewport.background = color
-    for (bar in listOf(verticalScrollBar, horizontalScrollBar)) {
-        bar.background = color
-        bar.setUI(object : BasicScrollBarUI() {
-            override fun configureScrollBarColors() {
-                thumbColor = Night.border
-                trackColor = color
-            }
+    verticalScrollBar.applyWorkbenchStyle(color)
+    horizontalScrollBar.applyWorkbenchStyle(color)
+}
 
-            override fun createDecreaseButton(orientation: Int) = emptyButton()
-            override fun createIncreaseButton(orientation: Int) = emptyButton()
+internal fun javax.swing.JScrollBar.applyWorkbenchStyle(
+    surface: Color,
+    thumb: Color = Night.border,
+    hoverThumb: Color = Night.muted,
+) {
+    background = surface
+    setUI(object : BasicScrollBarUI() {
+        override fun configureScrollBarColors() {
+            thumbColor = thumb
+            trackColor = surface
+        }
 
-            private fun emptyButton() = JButton().apply {
-                preferredSize = Dimension(0, 0)
-                minimumSize = preferredSize
-                maximumSize = preferredSize
-            }
+        override fun createDecreaseButton(orientation: Int) = emptyButton()
+        override fun createIncreaseButton(orientation: Int) = emptyButton()
 
-            override fun paintThumb(graphics: Graphics, component: javax.swing.JComponent, bounds: java.awt.Rectangle) {
-                if (bounds.isEmpty || !component.isEnabled) return
-                graphics.color = if (isThumbRollover) Night.muted else thumbColor
-                graphics.fillRoundRect(bounds.x + 2, bounds.y + 2, bounds.width - 4, bounds.height - 4, 6, 6)
-            }
-        })
-    }
+        private fun emptyButton() = JButton().apply {
+            preferredSize = Dimension(0, 0)
+            minimumSize = preferredSize
+            maximumSize = preferredSize
+        }
+
+        override fun paintThumb(graphics: Graphics, component: javax.swing.JComponent, bounds: java.awt.Rectangle) {
+            if (bounds.isEmpty || !component.isEnabled) return
+            graphics.color = if (isThumbRollover) hoverThumb else thumbColor
+            graphics.fillRoundRect(bounds.x + 2, bounds.y + 2, bounds.width - 4, bounds.height - 4, 6, 6)
+        }
+    })
 }
